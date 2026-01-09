@@ -244,6 +244,15 @@ const App: React.FC = () => {
     setData(prev => ({ ...prev, [section]: (prev[section] as any[]).filter(item => item.id !== id) }));
   };
 
+  const moveEntry = (section: keyof ResumeData, index: number, direction: 'up' | 'down') => {
+    const items = [...(data[section] as any[])];
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex >= 0 && targetIndex < items.length) {
+      [items[index], items[targetIndex]] = [items[targetIndex], items[index]];
+      setData(prev => ({ ...prev, [section]: items }));
+    }
+  };
+
   const updateEntry = (section: keyof ResumeData, id: string, field: string, value: any) => {
     setData(prev => ({ ...prev, [section]: (prev[section] as any[]).map(item => item.id === id ? { ...item, [field]: value } : item) }));
   };
@@ -431,7 +440,12 @@ const App: React.FC = () => {
             {data.enabledSections.education && (
               <FormSection icon={<GraduationCap className="w-5 h-5 text-blue-600" />} title="Education" onAdd={() => addEntry('education')}>
                 {data.education.map((edu, idx) => (
-                  <EntryWrapper key={edu.id} onRemove={() => removeEntry('education', edu.id)}>
+                  <EntryWrapper 
+                    key={edu.id} 
+                    onRemove={() => removeEntry('education', edu.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('education', idx, 'up') : undefined}
+                    onMoveDown={idx < data.education.length - 1 ? () => moveEntry('education', idx, 'down') : undefined}
+                  >
                     <InputField required label="University" value={edu.university} onChange={v => updateEntry('education', edu.id, 'university', v)} error={errors.education[idx]?.university} />
                     <InputField label="College / School" value={edu.college} onChange={v => updateEntry('education', edu.id, 'college', v)} />
                     <div className="grid grid-cols-2 gap-3">
@@ -452,7 +466,12 @@ const App: React.FC = () => {
             {data.enabledSections.experience && (
               <FormSection icon={<Briefcase className="w-5 h-5 text-blue-600" />} title="Experience" onAdd={() => addEntry('experience')}>
                 {data.experience.map((exp, idx) => (
-                  <EntryWrapper key={exp.id} onRemove={() => removeEntry('experience', exp.id)}>
+                  <EntryWrapper 
+                    key={exp.id} 
+                    onRemove={() => removeEntry('experience', exp.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('experience', idx, 'up') : undefined}
+                    onMoveDown={idx < data.experience.length - 1 ? () => moveEntry('experience', idx, 'down') : undefined}
+                  >
                     <InputField required label="Job Title" value={exp.jobTitle} onChange={v => updateEntry('experience', exp.id, 'jobTitle', v)} error={errors.experience[idx]?.jobTitle} />
                     <InputField required label="Organization" value={exp.organization} onChange={v => updateEntry('experience', exp.id, 'organization', v)} error={errors.experience[idx]?.organization} />
                     <div className="grid grid-cols-2 gap-3">
@@ -475,7 +494,12 @@ const App: React.FC = () => {
             {data.enabledSections.projects && (
               <FormSection icon={<FolderKanban className="w-5 h-5 text-blue-600" />} title="Projects" onAdd={() => addEntry('projects')}>
                 {data.projects.map((proj, idx) => (
-                  <EntryWrapper key={proj.id} onRemove={() => removeEntry('projects', proj.id)}>
+                  <EntryWrapper 
+                    key={proj.id} 
+                    onRemove={() => removeEntry('projects', proj.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('projects', idx, 'up') : undefined}
+                    onMoveDown={idx < data.projects.length - 1 ? () => moveEntry('projects', idx, 'down') : undefined}
+                  >
                     <InputField required label="Title" value={proj.title} onChange={v => updateEntry('projects', proj.id, 'title', v)} error={errors.projects[idx]?.title} />
                     <InputField label="Organization / Course" value={proj.organization} onChange={v => updateEntry('projects', proj.id, 'organization', v)} />
                     <div className="grid grid-cols-2 gap-3">
@@ -491,7 +515,12 @@ const App: React.FC = () => {
             {data.enabledSections.certifications && (
               <FormSection icon={<ShieldCheck className="w-5 h-5 text-blue-600" />} title="Certifications" onAdd={() => addEntry('certifications')}>
                 {data.certifications.map((cert, idx) => (
-                  <EntryWrapper key={cert.id} onRemove={() => removeEntry('certifications', cert.id)}>
+                  <EntryWrapper 
+                    key={cert.id} 
+                    onRemove={() => removeEntry('certifications', cert.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('certifications', idx, 'up') : undefined}
+                    onMoveDown={idx < data.certifications.length - 1 ? () => moveEntry('certifications', idx, 'down') : undefined}
+                  >
                     <InputField required label="Certification Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} error={errors.certifications[idx]?.name} />
                     <InputField required label="Issuing Organization" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} error={errors.certifications[idx]?.organization} />
                     <div className="grid grid-cols-2 gap-3">
@@ -506,7 +535,12 @@ const App: React.FC = () => {
             {data.enabledSections.leadership && (
               <FormSection icon={<Users className="w-5 h-5 text-blue-600" />} title="Leadership & Activities" onAdd={() => addEntry('leadership')}>
                 {data.leadership.map((lead, idx) => (
-                  <EntryWrapper key={lead.id} onRemove={() => removeEntry('leadership', lead.id)}>
+                  <EntryWrapper 
+                    key={lead.id} 
+                    onRemove={() => removeEntry('leadership', lead.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('leadership', idx, 'up') : undefined}
+                    onMoveDown={idx < data.leadership.length - 1 ? () => moveEntry('leadership', idx, 'down') : undefined}
+                  >
                     <InputField required label="Role / Title" value={lead.role} onChange={v => updateEntry('leadership', lead.id, 'role', v)} error={errors.leadership[idx]?.role} />
                     <InputField required label="Organization / Club" value={lead.organization} onChange={v => updateEntry('leadership', lead.id, 'organization', v)} error={errors.leadership[idx]?.organization} />
                     <InputField label="Location" value={lead.location} onChange={v => updateEntry('leadership', lead.id, 'location', v)} />
@@ -529,7 +563,12 @@ const App: React.FC = () => {
             {data.enabledSections.honors && (
               <FormSection icon={<Award className="w-5 h-5 text-blue-600" />} title="Honors & Awards" onAdd={() => addEntry('honors')}>
                 {data.honors.map((honor, idx) => (
-                  <EntryWrapper key={honor.id} onRemove={() => removeEntry('honors', honor.id)}>
+                  <EntryWrapper 
+                    key={honor.id} 
+                    onRemove={() => removeEntry('honors', honor.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('honors', idx, 'up') : undefined}
+                    onMoveDown={idx < data.honors.length - 1 ? () => moveEntry('honors', idx, 'down') : undefined}
+                  >
                     <InputField required label="Award Name" value={honor.name} onChange={v => updateEntry('honors', honor.id, 'name', v)} error={errors.honors[idx]?.name} />
                     <InputField required label="Issuing Organization" value={honor.organization} onChange={v => updateEntry('honors', honor.id, 'organization', v)} error={errors.honors[idx]?.organization} />
                     <InputField required label="Year Received" value={honor.year} onChange={v => updateEntry('honors', honor.id, 'year', v)} error={errors.honors[idx]?.year} />
@@ -542,7 +581,12 @@ const App: React.FC = () => {
             {data.enabledSections.publications && (
               <FormSection icon={<BookOpen className="w-5 h-5 text-blue-600" />} title="Publications" onAdd={() => addEntry('publications')}>
                 {data.publications.map((pub, idx) => (
-                  <EntryWrapper key={pub.id} onRemove={() => removeEntry('publications', pub.id)}>
+                  <EntryWrapper 
+                    key={pub.id} 
+                    onRemove={() => removeEntry('publications', pub.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('publications', idx, 'up') : undefined}
+                    onMoveDown={idx < data.publications.length - 1 ? () => moveEntry('publications', idx, 'down') : undefined}
+                  >
                     <InputField required label="Publication Title" value={pub.title} onChange={v => updateEntry('publications', pub.id, 'title', v)} error={errors.publications[idx]?.title} />
                     <InputField required label="Authors" value={pub.authors} onChange={v => updateEntry('publications', pub.id, 'authors', v)} error={errors.publications[idx]?.authors} />
                     <InputField label="Journal / Conference" value={pub.journal} onChange={v => updateEntry('publications', pub.id, 'journal', v)} />
@@ -558,7 +602,12 @@ const App: React.FC = () => {
             {data.enabledSections.volunteer && (
               <FormSection icon={<HeartHandshake className="w-5 h-5 text-blue-600" />} title="Volunteer Experience" onAdd={() => addEntry('volunteer')}>
                 {data.volunteer.map((vol, idx) => (
-                  <EntryWrapper key={vol.id} onRemove={() => removeEntry('volunteer', vol.id)}>
+                  <EntryWrapper 
+                    key={vol.id} 
+                    onRemove={() => removeEntry('volunteer', vol.id)}
+                    onMoveUp={idx > 0 ? () => moveEntry('volunteer', idx, 'up') : undefined}
+                    onMoveDown={idx < data.volunteer.length - 1 ? () => moveEntry('volunteer', idx, 'down') : undefined}
+                  >
                     <InputField required label="Role" value={vol.role} onChange={v => updateEntry('volunteer', vol.id, 'role', v)} error={errors.volunteer[idx]?.role} />
                     <InputField required label="Organization" value={vol.organization} onChange={v => updateEntry('volunteer', vol.id, 'organization', v)} error={errors.volunteer[idx]?.organization} />
                     <InputField label="Location" value={vol.location} onChange={v => updateEntry('volunteer', vol.id, 'location', v)} />
@@ -582,7 +631,12 @@ const App: React.FC = () => {
               <FormSection icon={<Wrench className="w-5 h-5 text-blue-600" />} title="Skills" onAdd={addSkillCategory}>
                 <div className="space-y-4">
                   {data.skills.map((cat, idx) => (
-                    <EntryWrapper key={cat.id} onRemove={() => removeSkillCategory(cat.id)}>
+                    <EntryWrapper 
+                      key={cat.id} 
+                      onRemove={() => removeSkillCategory(cat.id)}
+                      onMoveUp={idx > 0 ? () => moveEntry('skills', idx, 'up') : undefined}
+                      onMoveDown={idx < data.skills.length - 1 ? () => moveEntry('skills', idx, 'down') : undefined}
+                    >
                       <InputField required label="Category" value={cat.label} onChange={v => updateSkillCategory(cat.id, 'label', v)} error={errors.skills[idx]?.label} />
                       <InputField required label="Skills" value={cat.skills} onChange={v => updateSkillCategory(cat.id, 'skills', v)} error={errors.skills[idx]?.skills} />
                     </EntryWrapper>
