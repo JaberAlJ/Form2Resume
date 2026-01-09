@@ -32,7 +32,8 @@ import {
   Type,
   AlignLeft,
   Square,
-  AlertCircle
+  AlertCircle,
+  CalendarDays
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, StyleConfig } from './types';
@@ -437,7 +438,7 @@ const App: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-3 gap-3">
                       <InputField label="Minor" value={edu.minor || ''} onChange={v => updateEntry('education', edu.id, 'minor', v)} />
-                      <InputField required label="Grad Date" value={edu.graduationDate} onChange={v => updateEntry('education', edu.id, 'graduationDate', v)} error={errors.education[idx]?.graduationDate} />
+                      <InputField required label="Grad Date" type="date" value={edu.graduationDate} onChange={v => updateEntry('education', edu.id, 'graduationDate', v)} error={errors.education[idx]?.graduationDate} />
                       <InputField label="GPA" value={edu.gpa} onChange={v => updateEntry('education', edu.id, 'gpa', v)} />
                     </div>
                     <InputField label="Relevant Coursework" value={edu.coursework} onChange={v => updateEntry('education', edu.id, 'coursework', v)} placeholder="e.g., Data Structures, AI" />
@@ -453,8 +454,14 @@ const App: React.FC = () => {
                     <InputField required label="Job Title" value={exp.jobTitle} onChange={v => updateEntry('experience', exp.id, 'jobTitle', v)} error={errors.experience[idx]?.jobTitle} />
                     <InputField required label="Organization" value={exp.organization} onChange={v => updateEntry('experience', exp.id, 'organization', v)} error={errors.experience[idx]?.organization} />
                     <div className="grid grid-cols-2 gap-3">
-                      <InputField required label="Start Date" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} error={errors.experience[idx]?.startDate} />
-                      <InputField label="End Date" value={exp.endDate} onChange={v => updateEntry('experience', exp.id, 'endDate', v)} />
+                      <InputField required label="Start Date" type="date" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} error={errors.experience[idx]?.startDate} />
+                      <div className="flex flex-col">
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <button onClick={() => updateEntry('experience', exp.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
+                        </div>
+                        <input type={exp.endDate === 'Present' ? 'text' : 'date'} value={exp.endDate} onChange={e => updateEntry('experience', exp.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                      </div>
                     </div>
                     <InputField label="Location" value={exp.location} onChange={v => updateEntry('experience', exp.id, 'location', v)} />
                     <BulletPoints bullets={exp.bullets} onAdd={() => addBullet('experience', exp.id)} onChange={(idx, v) => updateBullet('experience', exp.id, idx, v)} onRemove={(idx) => removeBullet('experience', exp.id, idx)} />
@@ -470,8 +477,8 @@ const App: React.FC = () => {
                     <InputField required label="Title" value={proj.title} onChange={v => updateEntry('projects', proj.id, 'title', v)} error={errors.projects[idx]?.title} />
                     <InputField label="Organization / Course" value={proj.organization} onChange={v => updateEntry('projects', proj.id, 'organization', v)} />
                     <div className="grid grid-cols-2 gap-3">
-                      <InputField required label="Start Date" value={proj.startDate} onChange={v => updateEntry('projects', proj.id, 'startDate', v)} error={errors.projects[idx]?.startDate} />
-                      <InputField label="End Date" value={proj.endDate} onChange={v => updateEntry('projects', proj.id, 'endDate', v)} />
+                      <InputField required label="Start Date" type="date" value={proj.startDate} onChange={v => updateEntry('projects', proj.id, 'startDate', v)} error={errors.projects[idx]?.startDate} />
+                      <InputField label="End Date" type="date" value={proj.endDate} onChange={v => updateEntry('projects', proj.id, 'endDate', v)} />
                     </div>
                     <BulletPoints bullets={proj.bullets} onAdd={() => addBullet('projects', proj.id)} onChange={(idx, v) => updateBullet('projects', proj.id, idx, v)} onRemove={(idx) => removeBullet('projects', proj.id, idx)} />
                   </EntryWrapper>
@@ -486,8 +493,8 @@ const App: React.FC = () => {
                     <InputField required label="Certification Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} error={errors.certifications[idx]?.name} />
                     <InputField required label="Issuing Organization" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} error={errors.certifications[idx]?.organization} />
                     <div className="grid grid-cols-2 gap-3">
-                      <InputField required label="Date Earned" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} error={errors.certifications[idx]?.date} />
-                      <InputField label="Expiration Date" value={cert.expirationDate || ''} onChange={v => updateEntry('certifications', cert.id, 'expirationDate', v)} />
+                      <InputField required label="Date Earned" type="date" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} error={errors.certifications[idx]?.date} />
+                      <InputField label="Expiration Date" type="date" value={cert.expirationDate || ''} onChange={v => updateEntry('certifications', cert.id, 'expirationDate', v)} />
                     </div>
                   </EntryWrapper>
                 ))}
@@ -502,8 +509,14 @@ const App: React.FC = () => {
                     <InputField required label="Organization / Club" value={lead.organization} onChange={v => updateEntry('leadership', lead.id, 'organization', v)} error={errors.leadership[idx]?.organization} />
                     <InputField label="Location" value={lead.location} onChange={v => updateEntry('leadership', lead.id, 'location', v)} />
                     <div className="grid grid-cols-2 gap-3">
-                      <InputField required label="Start Date" value={lead.startDate} onChange={v => updateEntry('leadership', lead.id, 'startDate', v)} error={errors.leadership[idx]?.startDate} />
-                      <InputField label="End Date" value={lead.endDate} onChange={v => updateEntry('leadership', lead.id, 'endDate', v)} />
+                      <InputField required label="Start Date" type="date" value={lead.startDate} onChange={v => updateEntry('leadership', lead.id, 'startDate', v)} error={errors.leadership[idx]?.startDate} />
+                      <div className="flex flex-col">
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <button onClick={() => updateEntry('leadership', lead.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
+                        </div>
+                        <input type={lead.endDate === 'Present' ? 'text' : 'date'} value={lead.endDate} onChange={e => updateEntry('leadership', lead.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                      </div>
                     </div>
                     <BulletPoints bullets={lead.bullets} onAdd={() => addBullet('leadership', lead.id)} onChange={(idx, v) => updateBullet('leadership', lead.id, idx, v)} onRemove={(idx) => removeBullet('leadership', lead.id, idx)} />
                   </EntryWrapper>
@@ -548,8 +561,14 @@ const App: React.FC = () => {
                     <InputField required label="Organization" value={vol.organization} onChange={v => updateEntry('volunteer', vol.id, 'organization', v)} error={errors.volunteer[idx]?.organization} />
                     <InputField label="Location" value={vol.location} onChange={v => updateEntry('volunteer', vol.id, 'location', v)} />
                     <div className="grid grid-cols-2 gap-3">
-                      <InputField required label="Start Date" value={vol.startDate} onChange={v => updateEntry('volunteer', vol.id, 'startDate', v)} error={errors.volunteer[idx]?.startDate} />
-                      <InputField label="End Date" value={vol.endDate} onChange={v => updateEntry('volunteer', vol.id, 'endDate', v)} />
+                      <InputField required label="Start Date" type="date" value={vol.startDate} onChange={v => updateEntry('volunteer', vol.id, 'startDate', v)} error={errors.volunteer[idx]?.startDate} />
+                      <div className="flex flex-col">
+                        <div className="flex justify-between items-center mb-1">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <button onClick={() => updateEntry('volunteer', vol.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
+                        </div>
+                        <input type={vol.endDate === 'Present' ? 'text' : 'date'} value={vol.endDate} onChange={e => updateEntry('volunteer', vol.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                      </div>
                     </div>
                     <BulletPoints bullets={vol.bullets} onAdd={() => addBullet('volunteer', vol.id)} onChange={(idx, v) => updateBullet('volunteer', vol.id, idx, v)} onRemove={(idx) => removeBullet('volunteer', vol.id, idx)} />
                   </EntryWrapper>
@@ -623,24 +642,29 @@ const InputField: React.FC<{
   error?: string;
   type?: string;
 }> = ({ label, value, onChange, placeholder, required, error, type = "text" }) => (
-  <div className="space-y-1 w-full">
+  <div className="space-y-1 w-full relative">
     <div className="flex justify-between items-center">
       <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       {error && <span className="text-[9px] font-bold text-red-500 uppercase tracking-tighter">{error}</span>}
     </div>
-    <input 
-      type={type} 
-      value={value} 
-      onChange={e => onChange(e.target.value)} 
-      placeholder={placeholder} 
-      className={`w-full px-3 py-2 bg-white border rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-        error 
-          ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-          : 'border-slate-200 focus:ring-blue-500/20 focus:border-blue-500'
-      }`} 
-    />
+    <div className="relative group/input">
+      <input 
+        type={type} 
+        value={value} 
+        onChange={e => onChange(e.target.value)} 
+        placeholder={placeholder} 
+        className={`w-full px-3 py-2 bg-white border rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
+          error 
+            ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
+            : 'border-slate-200 focus:ring-blue-500/20 focus:border-blue-500'
+        } ${type === 'date' ? 'pr-8' : ''}`} 
+      />
+      {type === 'date' && (
+        <CalendarDays className="w-4 h-4 text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none group-hover/input:text-blue-400 transition-colors" />
+      )}
+    </div>
   </div>
 );
 

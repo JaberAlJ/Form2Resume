@@ -12,6 +12,24 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
     certifications, leadership, honors, publications, volunteer, style 
   } = data;
 
+  const formatDate = (dateStr: string) => {
+    if (!dateStr) return '';
+    if (dateStr.toLowerCase() === 'present') return 'Present';
+    
+    // Check if it's in YYYY-MM-DD format
+    const parts = dateStr.split('-');
+    if (parts.length >= 2) {
+      const year = parseInt(parts[0]);
+      const month = parseInt(parts[1]) - 1;
+      const day = parts[2] ? parseInt(parts[2]) : 1;
+      const date = new Date(year, month, day);
+      if (!isNaN(date.getTime())) {
+        return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+      }
+    }
+    return dateStr;
+  };
+
   const renderSection = (type: SectionType) => {
     if (!enabledSections[type]) return null;
 
@@ -27,7 +45,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={edu.id} className="entry mb-3">
                 <div className="flex justify-between font-bold">
                   <span>{edu.university}</span>
-                  <span>{edu.graduationDate}</span>
+                  <span>{formatDate(edu.graduationDate)}</span>
                 </div>
                 <div className="italic">{edu.college}</div>
                 <div>{edu.degree} in {edu.major}{edu.minor ? `, Minor in ${edu.minor}` : ''}</div>
@@ -49,7 +67,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={exp.id} className="entry mb-3">
                 <div className="flex justify-between font-bold">
                   <span>{exp.jobTitle}</span>
-                  <span>{exp.startDate} – {exp.endDate}</span>
+                  <span>{formatDate(exp.startDate)} – {formatDate(exp.endDate)}</span>
                 </div>
                 <div className="flex justify-between italic">
                   <span>{exp.organization}</span>
@@ -75,7 +93,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={proj.id} className="entry mb-3">
                 <div className="flex justify-between font-bold">
                   <span>{proj.title}</span>
-                  <span>{proj.startDate} – {proj.endDate}</span>
+                  <span>{formatDate(proj.startDate)} – {formatDate(proj.endDate)}</span>
                 </div>
                 <div className="italic">{proj.organization}</div>
                 <ul className="list-none ml-4 mt-1">
@@ -98,7 +116,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={cert.id} className="entry mb-2">
                 <div className="flex justify-between">
                   <span className="font-bold">{cert.name}</span>
-                  <span>{cert.date}{cert.expirationDate ? ` – ${cert.expirationDate}` : ''}</span>
+                  <span>{formatDate(cert.date)}{cert.expirationDate ? ` – ${formatDate(cert.expirationDate)}` : ''}</span>
                 </div>
                 <div className="italic">{cert.organization}</div>
               </div>
@@ -113,7 +131,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={lead.id} className="entry mb-3">
                 <div className="flex justify-between font-bold">
                   <span>{lead.role}</span>
-                  <span>{lead.startDate} – {lead.endDate}</span>
+                  <span>{formatDate(lead.startDate)} – {formatDate(lead.endDate)}</span>
                 </div>
                 <div className="flex justify-between italic">
                   <span>{lead.organization}</span>
@@ -165,7 +183,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
               <div key={vol.id} className="entry mb-3">
                 <div className="flex justify-between font-bold">
                   <span>{vol.role}</span>
-                  <span>{vol.startDate} – {vol.endDate}</span>
+                  <span>{formatDate(vol.startDate)} – {formatDate(vol.endDate)}</span>
                 </div>
                 <div className="flex justify-between italic">
                   <span>{vol.organization}</span>

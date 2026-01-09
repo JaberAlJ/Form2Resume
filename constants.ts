@@ -20,7 +20,7 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       degree: "Bachelor of Science",
       major: "Mechanical Engineering",
       minor: "Computer Science",
-      graduationDate: "June 2024",
+      graduationDate: "2024-06-15",
       gpa: "3.85 / 4.0",
       coursework: "Robotics, Control Systems, Thermal Dynamics, Data Structures"
     }
@@ -31,8 +31,8 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       jobTitle: "Robotics Intern",
       organization: "Tech Innovators Inc.",
       location: "San Jose, CA",
-      startDate: "May 2023",
-      endDate: "August 2023",
+      startDate: "2023-05-01",
+      endDate: "2023-08-31",
       bullets: [
         "Collaborated with senior engineers to design and prototype autonomous navigation modules for warehouse robots.",
         "Improved sensor fusion algorithms using Python and C++, resulting in a 15% reduction in obstacle collision rates.",
@@ -45,8 +45,8 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       id: '1',
       title: "Self-Balancing Inverted Pendulum",
       organization: "University Capstone",
-      startDate: "Sept 2023",
-      endDate: "May 2024",
+      startDate: "2023-09-01",
+      endDate: "2024-05-15",
       bullets: [
         "Engineered a PID control system for a 2-degree-of-freedom inverted pendulum.",
         "Integrated IMU and rotary encoders with an Arduino-based controller.",
@@ -59,13 +59,13 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       id: 'c1', 
       name: "Certified SolidWorks Professional (CSWP)", 
       organization: "Dassault Systèmes", 
-      date: "Jan 2024" 
+      date: "2024-01-15" 
     },
     {
       id: 'c2',
       name: "Engineer In Training (EIT)",
       organization: "NCEES",
-      date: "Mar 2024"
+      date: "2024-03-01"
     }
   ],
   leadership: [
@@ -74,7 +74,7 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       role: "President",
       organization: "American Society of Mechanical Engineers (ASME)",
       location: "Stanford, CA",
-      startDate: "Sept 2023",
+      startDate: "2023-09-01",
       endDate: "Present",
       bullets: [
         "Lead a student chapter of 150+ members, coordinating weekly technical workshops and professional networking events.",
@@ -114,8 +114,8 @@ export const INITIAL_RESUME_DATA: ResumeData = {
       role: "STEM Mentor",
       organization: "FIRST Robotics",
       location: "Palo Alto, CA",
-      startDate: "Oct 2022",
-      endDate: "May 2023",
+      startDate: "2022-10-01",
+      endDate: "2023-05-31",
       bullets: [
         "Mentored high school students in CAD design and mechanical assembly for regional competitions.",
         "Facilitated weekly learning sessions on fundamental mechanical principles and team collaboration."
