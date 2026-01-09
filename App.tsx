@@ -35,7 +35,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
-import { ResumeData, SectionType, EducationEntry, ExperienceEntry, ProjectEntry, ContactLink, SkillCategory, CertificationEntry, LeadershipEntry, HonorEntry, PublicationEntry, VolunteerEntry, StyleConfig } from './types';
+import { ResumeData, SectionType, StyleConfig } from './types';
 import ResumePreview from './components/ResumePreview';
 import { exportToHtml, printToPdf } from './utils/export';
 
@@ -404,6 +404,7 @@ const App: React.FC = () => {
                       <InputField required label="Start Date" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} error={errors.experience[idx]?.startDate} />
                       <InputField label="End Date" value={exp.endDate} onChange={v => updateEntry('experience', exp.id, 'endDate', v)} />
                     </div>
+                    <InputField label="Location" value={exp.location} onChange={v => updateEntry('experience', exp.id, 'location', v)} />
                     <BulletPoints bullets={exp.bullets} onAdd={() => addBullet('experience', exp.id)} onChange={(idx, v) => updateBullet('experience', exp.id, idx, v)} onRemove={(idx) => removeBullet('experience', exp.id, idx)} />
                   </EntryWrapper>
                 ))}
@@ -426,11 +427,84 @@ const App: React.FC = () => {
               </FormSection>
             )}
 
-            {data.enabledSections.certifications && <FormSection icon={<ShieldCheck className="w-5 h-5 text-blue-600" />} title="Certifications" onAdd={() => addEntry('certifications')}>{data.certifications.map((cert) => <EntryWrapper key={cert.id} onRemove={() => removeEntry('certifications', cert.id)}><InputField label="Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} /><InputField label="Org" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} /><InputField label="Date" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.leadership && <FormSection icon={<Users className="w-5 h-5 text-blue-600" />} title="Leadership" onAdd={() => addEntry('leadership')}>{data.leadership.map((lead) => <EntryWrapper key={lead.id} onRemove={() => removeEntry('leadership', lead.id)}><InputField label="Role" value={lead.role} onChange={v => updateEntry('leadership', lead.id, 'role', v)} /><InputField label="Org" value={lead.organization} onChange={v => updateEntry('leadership', lead.id, 'organization', v)} /><BulletPoints bullets={lead.bullets} onAdd={() => addBullet('leadership', lead.id)} onChange={(idx, v) => updateBullet('leadership', lead.id, idx, v)} onRemove={(idx) => removeBullet('leadership', lead.id, idx)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.honors && <FormSection icon={<Award className="w-5 h-5 text-blue-600" />} title="Honors" onAdd={() => addEntry('honors')}>{data.honors.map((honor) => <EntryWrapper key={honor.id} onRemove={() => removeEntry('honors', honor.id)}><InputField label="Name" value={honor.name} onChange={v => updateEntry('honors', honor.id, 'name', v)} /><InputField label="Year" value={honor.year} onChange={v => updateEntry('honors', honor.id, 'year', v)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.publications && <FormSection icon={<BookOpen className="w-5 h-5 text-blue-600" />} title="Publications" onAdd={() => addEntry('publications')}>{data.publications.map((pub) => <EntryWrapper key={pub.id} onRemove={() => removeEntry('publications', pub.id)}><InputField label="Title" value={pub.title} onChange={v => updateEntry('publications', pub.id, 'title', v)} /><InputField label="Authors" value={pub.authors} onChange={v => updateEntry('publications', pub.id, 'authors', v)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.volunteer && <FormSection icon={<HeartHandshake className="w-5 h-5 text-blue-600" />} title="Volunteer" onAdd={() => addEntry('volunteer')}>{data.volunteer.map((vol) => <EntryWrapper key={vol.id} onRemove={() => removeEntry('volunteer', vol.id)}><InputField label="Role" value={vol.role} onChange={v => updateEntry('volunteer', vol.id, 'role', v)} /><InputField label="Org" value={vol.organization} onChange={v => updateEntry('volunteer', vol.id, 'organization', v)} /><BulletPoints bullets={vol.bullets} onAdd={() => addBullet('volunteer', vol.id)} onChange={(idx, v) => updateBullet('volunteer', vol.id, idx, v)} onRemove={(idx) => removeBullet('volunteer', vol.id, idx)} /></EntryWrapper>)}</FormSection>}
+            {data.enabledSections.certifications && (
+              <FormSection icon={<ShieldCheck className="w-5 h-5 text-blue-600" />} title="Certifications" onAdd={() => addEntry('certifications')}>
+                {data.certifications.map((cert) => (
+                  <EntryWrapper key={cert.id} onRemove={() => removeEntry('certifications', cert.id)}>
+                    <InputField label="Certification Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} />
+                    <InputField label="Issuing Organization" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField label="Date Earned" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} />
+                      <InputField label="Expiration Date" value={cert.expirationDate || ''} onChange={v => updateEntry('certifications', cert.id, 'expirationDate', v)} />
+                    </div>
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.leadership && (
+              <FormSection icon={<Users className="w-5 h-5 text-blue-600" />} title="Leadership & Activities" onAdd={() => addEntry('leadership')}>
+                {data.leadership.map((lead) => (
+                  <EntryWrapper key={lead.id} onRemove={() => removeEntry('leadership', lead.id)}>
+                    <InputField label="Role / Title" value={lead.role} onChange={v => updateEntry('leadership', lead.id, 'role', v)} />
+                    <InputField label="Organization / Club" value={lead.organization} onChange={v => updateEntry('leadership', lead.id, 'organization', v)} />
+                    <InputField label="Location" value={lead.location} onChange={v => updateEntry('leadership', lead.id, 'location', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField label="Start Date" value={lead.startDate} onChange={v => updateEntry('leadership', lead.id, 'startDate', v)} />
+                      <InputField label="End Date" value={lead.endDate} onChange={v => updateEntry('leadership', lead.id, 'endDate', v)} />
+                    </div>
+                    <BulletPoints bullets={lead.bullets} onAdd={() => addBullet('leadership', lead.id)} onChange={(idx, v) => updateBullet('leadership', lead.id, idx, v)} onRemove={(idx) => removeBullet('leadership', lead.id, idx)} />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.honors && (
+              <FormSection icon={<Award className="w-5 h-5 text-blue-600" />} title="Honors & Awards" onAdd={() => addEntry('honors')}>
+                {data.honors.map((honor) => (
+                  <EntryWrapper key={honor.id} onRemove={() => removeEntry('honors', honor.id)}>
+                    <InputField label="Award Name" value={honor.name} onChange={v => updateEntry('honors', honor.id, 'name', v)} />
+                    <InputField label="Issuing Organization" value={honor.organization} onChange={v => updateEntry('honors', honor.id, 'organization', v)} />
+                    <InputField label="Year Received" value={honor.year} onChange={v => updateEntry('honors', honor.id, 'year', v)} />
+                    <InputField label="Description" value={honor.description || ''} onChange={v => updateEntry('honors', honor.id, 'description', v)} />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.publications && (
+              <FormSection icon={<BookOpen className="w-5 h-5 text-blue-600" />} title="Publications" onAdd={() => addEntry('publications')}>
+                {data.publications.map((pub) => (
+                  <EntryWrapper key={pub.id} onRemove={() => removeEntry('publications', pub.id)}>
+                    <InputField label="Publication Title" value={pub.title} onChange={v => updateEntry('publications', pub.id, 'title', v)} />
+                    <InputField label="Authors" value={pub.authors} onChange={v => updateEntry('publications', pub.id, 'authors', v)} />
+                    <InputField label="Journal / Conference" value={pub.journal} onChange={v => updateEntry('publications', pub.id, 'journal', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField label="Year" value={pub.year} onChange={v => updateEntry('publications', pub.id, 'year', v)} />
+                      <InputField label="DOI / URL" value={pub.doi || ''} onChange={v => updateEntry('publications', pub.id, 'doi', v)} />
+                    </div>
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.volunteer && (
+              <FormSection icon={<HeartHandshake className="w-5 h-5 text-blue-600" />} title="Volunteer Experience" onAdd={() => addEntry('volunteer')}>
+                {data.volunteer.map((vol) => (
+                  <EntryWrapper key={vol.id} onRemove={() => removeEntry('volunteer', vol.id)}>
+                    <InputField label="Role" value={vol.role} onChange={v => updateEntry('volunteer', vol.id, 'role', v)} />
+                    <InputField label="Organization" value={vol.organization} onChange={v => updateEntry('volunteer', vol.id, 'organization', v)} />
+                    <InputField label="Location" value={vol.location} onChange={v => updateEntry('volunteer', vol.id, 'location', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField label="Start Date" value={vol.startDate} onChange={v => updateEntry('volunteer', vol.id, 'startDate', v)} />
+                      <InputField label="End Date" value={vol.endDate} onChange={v => updateEntry('volunteer', vol.id, 'endDate', v)} />
+                    </div>
+                    <BulletPoints bullets={vol.bullets} onAdd={() => addBullet('volunteer', vol.id)} onChange={(idx, v) => updateBullet('volunteer', vol.id, idx, v)} onRemove={(idx) => removeBullet('volunteer', vol.id, idx)} />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
             {data.enabledSections.skills && <FormSection icon={<Wrench className="w-5 h-5 text-blue-600" />} title="Skills" onAdd={addSkillCategory}><div className="space-y-4">{data.skills.map(cat => <EntryWrapper key={cat.id} onRemove={() => removeSkillCategory(cat.id)}><InputField label="Category" value={cat.label} onChange={v => updateSkillCategory(cat.id, 'label', v)} /><InputField label="Skills" value={cat.skills} onChange={v => updateSkillCategory(cat.id, 'skills', v)} /></EntryWrapper>)}</div></FormSection>}
           </div>
         )}
