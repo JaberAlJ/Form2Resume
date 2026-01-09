@@ -32,12 +32,14 @@ import {
   Type,
   AlignLeft,
   Square,
-  AlertCircle
+  AlertCircle,
+  FileJson,
+  Upload
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, StyleConfig } from './types';
 import ResumePreview from './components/ResumePreview';
-import { exportToHtml, printToPdf } from './utils/export';
+import { exportToHtml, exportToJson, printToPdf } from './utils/export';
 import { InputField, BulletPoints } from './components/ui/FormFields';
 import { FormSection, EntryWrapper } from './components/ui/Containers';
 import { StyleOption } from './components/ui/StyleOption';
@@ -61,6 +63,7 @@ const App: React.FC = () => {
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Auto-fit zoom and measure height
   useEffect(() => {
@@ -312,6 +315,30 @@ const App: React.FC = () => {
     setData(prev => ({ ...prev, skills: prev.skills.map(cat => cat.id === id ? { ...cat, [field]: value } : cat) }));
   };
 
+  const handleImportJson = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const json = JSON.parse(event.target?.result as string);
+        // Simple check for required top-level property
+        if (json.header && json.style) {
+          setData(json as ResumeData);
+        } else {
+          alert("Invalid resume data format.");
+        }
+      } catch (err) {
+        console.error("Failed to parse JSON", err);
+        alert("Failed to import: Invalid JSON file.");
+      }
+    };
+    reader.readAsText(file);
+    // Reset input
+    e.target.value = '';
+  };
+
   const isPreviewOnly = activeTab === 'preview';
 
   return (
@@ -332,9 +359,42 @@ const App: React.FC = () => {
                 <span className="text-[10px] font-bold uppercase hidden lg:block">Review Required</span>
               </div>
             )}
-            <div className="flex gap-1">
-              <button onClick={() => exportToHtml(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Export HTML"><Download className="w-4 h-4" /></button>
-              <button onClick={() => printToPdf()} className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm">PDF</button>
+            <div className="flex gap-1 items-center">
+              <input 
+                type="file" 
+                ref={fileInputRef} 
+                onChange={handleImportJson} 
+                className="hidden" 
+                accept=".json"
+              />
+              <button 
+                onClick={() => fileInputRef.current?.click()} 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                title="Import JSON"
+              >
+                <Upload className="w-4 h-4" />
+              </button>
+              <button 
+                onClick={() => exportToJson(data)} 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                title="Export JSON"
+              >
+                <FileJson className="w-4 h-4" />
+              </button>
+              <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
+              <button 
+                onClick={() => exportToHtml(data)} 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                title="Export HTML"
+              >
+                <Download className="w-4 h-4" />
+              </button>
+              <button 
+                onClick={() => printToPdf()} 
+                className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm"
+              >
+                PDF
+              </button>
             </div>
           </div>
         </header>
@@ -552,7 +612,7 @@ const App: React.FC = () => {
                     onMoveDown={idx < data.certifications.length - 1 ? () => moveEntry('certifications', idx, 'down') : undefined}
                   >
                     <InputField required label="Certification Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} error={errors.certifications[idx]?.name} />
-                    <InputField required label="Issuing Organization" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} error={errors.certifications[idx]?.organization} />
+                    <InputField required label="Issuing Organization" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} error={errors.certifications[idx]?.name} />
                     <div className="grid grid-cols-2 gap-3">
                       <InputField required label="Date Earned" type="date" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} error={errors.certifications[idx]?.date} />
                       <InputField label="Expiration Date" type="date" value={cert.expirationDate || ''} onChange={v => updateEntry('certifications', cert.id, 'expirationDate', v)} />

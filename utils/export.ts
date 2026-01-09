@@ -5,9 +5,6 @@ export const exportToHtml = (data: ResumeData) => {
   const container = document.getElementById('resume-container');
   if (!container) return;
 
-  // By using outerHTML, we preserve the "resume-wrapper" div and the <style> tag inside it.
-  // This ensures that the class-based styles (like padding) are correctly applied 
-  // to the top-level element in the exported file.
   const htmlContent = `
 <!DOCTYPE html>
 <html lang="en">
@@ -26,7 +23,6 @@ export const exportToHtml = (data: ResumeData) => {
     @media print {
       body { background-color: white; }
     }
-    /* Ensure the resume looks like a page in the browser view */
     .resume-wrapper {
       box-shadow: 0 0 10px rgba(0,0,0,0.1);
       margin: 20px auto;
@@ -50,6 +46,19 @@ export const exportToHtml = (data: ResumeData) => {
   const link = document.createElement('a');
   link.href = url;
   link.download = `${data.header.fullName.replace(/\s+/g, '_')}_Resume.html`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+};
+
+export const exportToJson = (data: ResumeData) => {
+  const jsonString = JSON.stringify(data, null, 2);
+  const blob = new Blob([jsonString], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${data.header.fullName.replace(/\s+/g, '_')}_ResumeData.json`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
