@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { Fragment } from 'react';
 import { ResumeData, SectionType } from '../types';
 
 interface Props {
@@ -199,12 +199,17 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
     }
   };
 
-  const contactLine = [
-    header.location,
-    header.phone,
-    header.email,
-    ...header.links.filter(l => l.url).map(l => l.url)
-  ].filter(Boolean).join(' | ');
+  const formatUrl = (url: string) => {
+    if (!url) return '';
+    return url.startsWith('http') ? url : `https://${url}`;
+  };
+
+  const contactItems = [
+    header.location && { text: header.location },
+    header.phone && { text: header.phone, href: `tel:${header.phone}` },
+    header.email && { text: header.email, href: `mailto:${header.email}` },
+    ...header.links.filter(l => l.url).map(l => ({ text: l.url, href: formatUrl(l.url) }))
+  ].filter(Boolean) as { text: string; href?: string }[];
 
   const textColorValue = style.textColor === 'Black' ? '#000000' : '#333333';
 
@@ -235,6 +240,13 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
           font-size: ${style.baseFontSize - 1}pt;
           margin-bottom: 8pt;
         }
+        .header-contact a {
+          color: inherit;
+          text-decoration: none;
+        }
+        .header-contact a:hover {
+          text-decoration: underline;
+        }
         .section-title {
           font-size: ${style.baseFontSize + 1}pt;
           font-weight: bold;
@@ -256,13 +268,27 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
         @media print {
           body { background: white !important; margin: 0 !important; padding: 0 !important; }
           .resume-wrapper { width: 100% !important; min-height: auto !important; box-shadow: none !important; margin: 0 !important; padding: ${style.marginSize}in !important; }
+          .header-contact a { text-decoration: none !important; }
           @page { margin: 0; size: auto; }
         }
       `}</style>
       
       <header className="resume-header">
         <h1 className="header-name">{header.fullName}</h1>
-        <div className="header-contact">{contactLine}</div>
+        <div className="header-contact">
+          {contactItems.map((item, idx) => (
+            <Fragment key={idx}>
+              {item.href ? (
+                <a href={item.href} target="_blank" rel="noopener noreferrer">
+                  {item.text}
+                </a>
+              ) : (
+                <span>{item.text}</span>
+              )}
+              {idx < contactItems.length - 1 && ' | '}
+            </Fragment>
+          ))}
+        </div>
       </header>
 
       {sectionOrder.map(renderSection)}
