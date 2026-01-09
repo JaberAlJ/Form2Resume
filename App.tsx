@@ -32,13 +32,15 @@ import {
   Type,
   AlignLeft,
   Square,
-  AlertCircle,
-  CalendarDays
+  AlertCircle
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, StyleConfig } from './types';
 import ResumePreview from './components/ResumePreview';
 import { exportToHtml, printToPdf } from './utils/export';
+import { InputField, BulletPoints } from './components/ui/FormFields';
+import { FormSection, EntryWrapper } from './components/ui/Containers';
+import { StyleOption } from './components/ui/StyleOption';
 
 // Validation Helpers
 const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -616,60 +618,5 @@ const App: React.FC = () => {
     </div>
   );
 };
-
-// Internal Components
-const StyleOption: React.FC<{ label: string; icon: React.ReactNode; children: React.ReactNode }> = ({ label, icon, children }) => (
-  <div className="space-y-2">
-    <div className="flex items-center gap-2 text-slate-500"><div className="w-5 h-5 flex items-center justify-center bg-slate-100 rounded text-slate-600">{icon}</div><span className="text-[10px] font-bold uppercase tracking-wider">{label}</span></div>
-    {children}
-  </div>
-);
-
-const FormSection: React.FC<{ icon: React.ReactNode; title: string; onAdd: () => void; children: React.ReactNode }> = ({ icon, title, onAdd, children }) => (
-  <section className="space-y-4"><div className="flex items-center justify-between border-b border-slate-100 pb-2"><div className="flex items-center gap-2">{icon}<h2 className="font-bold text-slate-800">{title}</h2></div><button onClick={onAdd} className="p-1 hover:bg-blue-50 text-blue-600 rounded transition-colors"><Plus className="w-5 h-5" /></button></div>{children}</section>
-);
-
-const EntryWrapper: React.FC<{ onRemove: () => void; children: React.ReactNode }> = ({ onRemove, children }) => (
-  <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-3 relative group"><button onClick={onRemove} className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-4 h-4" /></button>{children}</div>
-);
-
-const InputField: React.FC<{ 
-  label: string; 
-  value: string; 
-  onChange: (v: string) => void; 
-  placeholder?: string;
-  required?: boolean;
-  error?: string;
-  type?: string;
-}> = ({ label, value, onChange, placeholder, required, error, type = "text" }) => (
-  <div className="space-y-1 w-full relative">
-    <div className="flex justify-between items-center">
-      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
-        {label} {required && <span className="text-red-500">*</span>}
-      </label>
-      {error && <span className="text-[9px] font-bold text-red-500 uppercase tracking-tighter">{error}</span>}
-    </div>
-    <div className="relative group/input">
-      <input 
-        type={type} 
-        value={value} 
-        onChange={e => onChange(e.target.value)} 
-        placeholder={placeholder} 
-        className={`w-full px-3 py-2 bg-white border rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
-          error 
-            ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
-            : 'border-slate-200 focus:ring-blue-500/20 focus:border-blue-500'
-        } ${type === 'date' ? 'pr-8' : ''}`} 
-      />
-      {type === 'date' && (
-        <CalendarDays className="w-4 h-4 text-slate-300 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none group-hover/input:text-blue-400 transition-colors" />
-      )}
-    </div>
-  </div>
-);
-
-const BulletPoints: React.FC<{ bullets: string[]; onAdd: () => void; onChange: (idx: number, val: string) => void; onRemove: (idx: number) => void }> = ({ bullets, onAdd, onChange, onRemove }) => (
-  <div className="space-y-2"><div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bullet Points</label><button onClick={onAdd} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase tracking-tighter flex items-center gap-1"><Plus className="w-3 h-3" /> Add Bullet</button></div>{bullets.map((bullet, idx) => (<div key={idx} className="flex gap-2 group"><textarea rows={1} value={bullet} onChange={e => { onChange(idx, e.target.value); e.target.style.height = 'inherit'; e.target.style.height = `${e.target.scrollHeight}px`; }} onFocus={e => { e.target.style.height = 'inherit'; e.target.style.height = `${e.target.scrollHeight}px`; }} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-400" /><button onClick={() => onRemove(idx)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button></div>))}</div>
-);
 
 export default App;
