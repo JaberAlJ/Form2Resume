@@ -219,7 +219,7 @@ const App: React.FC = () => {
               
               <div className="space-y-6">
                 <StyleOption label="Font Family" icon={<Type className="w-3.5 h-3.5" />}>
-                  <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                  <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
                     <option value="Arial">Arial (Sans-Serif)</option>
                     <option value="Times New Roman">Times New Roman (Serif)</option>
                     <option value="Calibri">Calibri (Sans-Serif)</option>
