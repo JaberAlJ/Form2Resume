@@ -229,7 +229,7 @@ const App: React.FC = () => {
         <header className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-blue-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
-            <h1 className="font-bold text-slate-800 tracking-tight">ATS Pro <span className="text-blue-600">Resume</span></h1>
+            <h1 className="font-bold text-slate-800 tracking-tight">Form2<span className="text-blue-600">Resume</span></h1>
           </div>
           <div className="flex items-center gap-3">
             {hasAnyErrors && sidebarTab === 'content' && (
