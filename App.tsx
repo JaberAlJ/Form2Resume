@@ -1,5 +1,5 @@
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   FileText, 
   Download, 
@@ -58,6 +58,46 @@ const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'split'>('split');
   const [sidebarTab, setSidebarTab] = useState<'content' | 'layout' | 'styles'>('content');
   const [zoom, setZoom] = useState(1);
+  const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
+  const previewRef = useRef<HTMLDivElement>(null);
+  const previewContainerRef = useRef<HTMLDivElement>(null);
+
+  // Auto-fit zoom and measure height
+  useEffect(() => {
+    const handleResize = () => {
+      if (previewContainerRef.current) {
+        const containerWidth = previewContainerRef.current.clientWidth;
+        const padding = window.innerWidth < 768 ? 32 : 96;
+        const availableWidth = containerWidth - padding;
+        
+        if (availableWidth < 816) {
+          setZoom(availableWidth / 816);
+        } else {
+          setZoom(1);
+        }
+      }
+      
+      if (previewRef.current) {
+        setPreviewHeight(previewRef.current.scrollHeight);
+      }
+    };
+
+    handleResize();
+    const timer = setTimeout(handleResize, 100); // Small delay for content rendering
+    window.addEventListener('resize', handleResize);
+    
+    // Create a MutationObserver to watch for content changes that affect height
+    const observer = new MutationObserver(handleResize);
+    if (previewRef.current) {
+      observer.observe(previewRef.current, { childList: true, subtree: true });
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      clearTimeout(timer);
+      observer.disconnect();
+    };
+  }, [activeTab, data]);
 
   // Derived Validation State
   const errors = useMemo(() => {
@@ -74,7 +114,6 @@ const App: React.FC = () => {
       skills: [] 
     };
     
-    // Header
     if (!data.header.fullName.trim()) e.header.fullName = "Required";
     if (!data.header.location.trim()) e.header.location = "Required";
     if (!data.header.phone.trim()) e.header.phone = "Required";
@@ -85,62 +124,53 @@ const App: React.FC = () => {
       url: l.url && !validateUrl(l.url) ? "Invalid URL" : ""
     }));
 
-    // Education
     e.education = data.education.map(item => ({
       university: !item.university.trim() ? "Required" : "",
       degree: !item.degree.trim() ? "Required" : "",
       graduationDate: !item.graduationDate.trim() ? "Required" : ""
     }));
 
-    // Experience
     e.experience = data.experience.map(item => ({
       jobTitle: !item.jobTitle.trim() ? "Required" : "",
       organization: !item.organization.trim() ? "Required" : "",
       startDate: !item.startDate.trim() ? "Required" : ""
     }));
 
-    // Projects
     e.projects = data.projects.map(item => ({
       title: !item.title.trim() ? "Required" : "",
       startDate: !item.startDate.trim() ? "Required" : ""
     }));
 
-    // Certifications
     e.certifications = data.certifications.map(item => ({
       name: !item.name.trim() ? "Required" : "",
       organization: !item.organization.trim() ? "Required" : "",
       date: !item.date.trim() ? "Required" : ""
     }));
 
-    // Leadership
     e.leadership = data.leadership.map(item => ({
       role: !item.role.trim() ? "Required" : "",
       organization: !item.organization.trim() ? "Required" : "",
       startDate: !item.startDate.trim() ? "Required" : ""
     }));
 
-    // Honors
     e.honors = data.honors.map(item => ({
       name: !item.name.trim() ? "Required" : "",
       organization: !item.organization.trim() ? "Required" : "",
       year: !item.year.trim() ? "Required" : ""
     }));
 
-    // Publications
     e.publications = data.publications.map(item => ({
       title: !item.title.trim() ? "Required" : "",
       authors: !item.authors.trim() ? "Required" : "",
       year: !item.year.trim() ? "Required" : ""
     }));
 
-    // Volunteer
     e.volunteer = data.volunteer.map(item => ({
       role: !item.role.trim() ? "Required" : "",
       organization: !item.organization.trim() ? "Required" : "",
       startDate: !item.startDate.trim() ? "Required" : ""
     }));
 
-    // Skills
     e.skills = data.skills.map(item => ({
       label: !item.label.trim() ? "Required" : "",
       skills: !item.skills.trim() ? "Required" : ""
@@ -287,8 +317,8 @@ const App: React.FC = () => {
   return (
     <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50">
       <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 bg-white shadow-xl z-20 transition-all duration-300 no-print 
-        ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'} 
-        ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}`}>
+        ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}
+        ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'}`}>
         
         <header className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
@@ -412,7 +442,7 @@ const App: React.FC = () => {
         )}
 
         {sidebarTab === 'content' && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-10 scroll-smooth bg-white">
+          <div className="flex-1 overflow-y-auto p-6 space-y-10 scroll-smooth bg-white pb-24 md:pb-6">
             <section className="space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><User className="w-5 h-5 text-blue-600" /><h2 className="font-bold text-slate-800">Contact Information</h2></div>
               <div className="grid grid-cols-1 gap-4">
@@ -648,20 +678,53 @@ const App: React.FC = () => {
         )}
       </aside>
 
-      <main className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'} ${isPreviewOnly ? 'md:w-full' : ''}`}>
-        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 backdrop-blur border border-slate-200 p-1.5 rounded-full shadow-lg z-30 transition-all hover:bg-white">
+      <main 
+        className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print 
+          ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'} 
+          ${isPreviewOnly ? 'md:w-full' : ''}`}
+      >
+        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 backdrop-blur border border-slate-200 p-1.5 rounded-full shadow-lg z-40 transition-all hover:bg-white">
           <div className="flex items-center border-r border-slate-200 pr-1 mr-1">
-            <button onClick={() => setZoom(z => Math.max(0.5, z - 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomOut className="w-4 h-4" /></button>
+            <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomOut className="w-4 h-4" /></button>
             <span className="text-[10px] font-bold text-slate-500 w-10 text-center select-none">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom(z => Math.min(1.5, z + 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomIn className="w-4 h-4" /></button>
-            <button onClick={() => setZoom(1)} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><RotateCcw className="w-3.5 h-3.5" /></button>
+            <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomIn className="w-4 h-4" /></button>
+            <button onClick={() => {
+              if (previewContainerRef.current) {
+                const containerWidth = previewContainerRef.current.clientWidth;
+                const padding = window.innerWidth < 768 ? 32 : 96;
+                setZoom((containerWidth - padding) / 816);
+              }
+            }} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
           </div>
           <div className="hidden md:flex items-center">
             <button onClick={() => setActiveTab(activeTab === 'preview' ? 'split' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 text-slate-600'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
           </div>
         </header>
-        <div className="flex-1 overflow-auto p-4 md:p-12 flex justify-center items-start pt-20">
-          <div className="w-full max-w-[816px] bg-white shadow-2xl origin-top transition-all duration-300" style={{ transform: `scale(${zoom})`, marginBottom: `${(zoom - 1) * 100}%` }}><ResumePreview data={data} /></div>
+
+        <div 
+          ref={previewContainerRef} 
+          className="flex-1 overflow-auto bg-slate-100 scroll-smooth p-4 md:p-12"
+        >
+          <div 
+            className="mx-auto flex justify-center pt-16 pb-32"
+            style={{ 
+              width: `${816 * zoom}px`,
+              minHeight: `${previewHeight * zoom}px`
+            }}
+          >
+            <div 
+              ref={previewRef}
+              className="bg-white shadow-2xl origin-top transition-all duration-150" 
+              style={{ 
+                width: '816px',
+                minWidth: '816px',
+                transform: `scale(${zoom})`,
+                height: 'fit-content'
+              }}
+            >
+              <ResumePreview data={data} />
+            </div>
+          </div>
         </div>
       </main>
 

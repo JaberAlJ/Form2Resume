@@ -47,11 +47,11 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span>{edu.university}</span>
                   <span>{formatDate(edu.graduationDate)}</span>
                 </div>
-                <div className="italic">{edu.college}</div>
-                <div>{edu.degree} in {edu.major}{edu.minor ? `, Minor in ${edu.minor}` : ''}</div>
-                <div>GPA: {edu.gpa}</div>
+                <div className="italic text-[0.95em]">{edu.college}</div>
+                <div className="text-[0.95em]">{edu.degree} in {edu.major}{edu.minor ? `, Minor in ${edu.minor}` : ''}</div>
+                <div className="text-[0.95em]">GPA: {edu.gpa}</div>
                 {edu.coursework && (
-                  <div className="mt-1">
+                  <div className="mt-1 text-[0.9em]">
                     <span className="font-bold">Relevant Coursework:</span> {edu.coursework}
                   </div>
                 )}
@@ -69,13 +69,13 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span>{exp.jobTitle}</span>
                   <span>{formatDate(exp.startDate)} – {formatDate(exp.endDate)}</span>
                 </div>
-                <div className="flex justify-between italic">
+                <div className="flex justify-between italic text-[0.95em]">
                   <span>{exp.organization}</span>
                   <span>{exp.location}</span>
                 </div>
                 <ul className="list-none ml-4 mt-1">
                   {exp.bullets.map((bullet, idx) => (
-                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2">
+                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2 text-[0.95em]">
                       <span className="shrink-0">{bulletChar}</span>
                       <span>{bullet}</span>
                     </li> : null
@@ -95,10 +95,10 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span>{proj.title}</span>
                   <span>{formatDate(proj.startDate)} – {formatDate(proj.endDate)}</span>
                 </div>
-                <div className="italic">{proj.organization}</div>
+                <div className="italic text-[0.95em]">{proj.organization}</div>
                 <ul className="list-none ml-4 mt-1">
                   {proj.bullets.map((bullet, idx) => (
-                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2">
+                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2 text-[0.95em]">
                       <span className="shrink-0">{bulletChar}</span>
                       <span>{bullet}</span>
                     </li> : null
@@ -118,7 +118,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span className="font-bold">{cert.name}</span>
                   <span>{formatDate(cert.date)}{cert.expirationDate ? ` – ${formatDate(cert.expirationDate)}` : ''}</span>
                 </div>
-                <div className="italic">{cert.organization}</div>
+                <div className="italic text-[0.95em]">{cert.organization}</div>
               </div>
             ))}
           </section>
@@ -133,13 +133,13 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span>{lead.role}</span>
                   <span>{formatDate(lead.startDate)} – {formatDate(lead.endDate)}</span>
                 </div>
-                <div className="flex justify-between italic">
+                <div className="flex justify-between italic text-[0.95em]">
                   <span>{lead.organization}</span>
                   <span>{lead.location}</span>
                 </div>
                 <ul className="list-none ml-4 mt-1">
                   {lead.bullets.map((bullet, idx) => (
-                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2">
+                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2 text-[0.95em]">
                       <span className="shrink-0">{bulletChar}</span>
                       <span>{bullet}</span>
                     </li> : null
@@ -159,7 +159,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span className="font-bold">{honor.name} — {honor.organization}</span>
                   <span>{honor.year}</span>
                 </div>
-                {honor.description && <div style={{ fontSize: '0.95em' }}>{honor.description}</div>}
+                {honor.description && <div className="text-[0.9em]">{honor.description}</div>}
               </div>
             ))}
           </section>
@@ -169,7 +169,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
           <section key="publications" className="resume-section">
             <h2 className={`section-title ${isAllCaps ? 'all-caps' : ''}`}>PUBLICATIONS</h2>
             {publications.map((pub) => (
-              <div key={pub.id} className="entry mb-2 text-justify">
+              <div key={pub.id} className="entry mb-2 text-justify text-[0.95em]">
                 {pub.authors}. ({pub.year}). <span className="italic">{pub.title}</span>. {pub.journal}. {pub.doi && `DOI: ${pub.doi}`}
               </div>
             ))}
@@ -185,13 +185,13 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
                   <span>{vol.role}</span>
                   <span>{formatDate(vol.startDate)} – {formatDate(vol.endDate)}</span>
                 </div>
-                <div className="flex justify-between italic">
+                <div className="flex justify-between italic text-[0.95em]">
                   <span>{vol.organization}</span>
                   <span>{vol.location}</span>
                 </div>
                 <ul className="list-none ml-4 mt-1">
                   {vol.bullets.map((bullet, idx) => (
-                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2">
+                    bullet ? <li key={idx} className="leading-tight text-justify flex gap-2 text-[0.95em]">
                       <span className="shrink-0">{bulletChar}</span>
                       <span>{bullet}</span>
                     </li> : null
@@ -206,7 +206,7 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
           <section key="skills" className="resume-section">
             <h2 className={`section-title ${isAllCaps ? 'all-caps' : ''}`}>SKILLS</h2>
             {skills.map((cat, idx) => (
-              <div key={cat.id} className={idx < skills.length - 1 ? "mb-1" : ""}>
+              <div key={cat.id} className={`${idx < skills.length - 1 ? "mb-1" : ""} text-[0.95em]`}>
                 <span className="font-bold">{cat.label}:</span> {cat.skills}
               </div>
             ))}
@@ -235,8 +235,8 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
     <div id="resume-container" className="resume-wrapper">
       <style>{`
         .resume-wrapper {
-          width: 8.5in;
-          min-height: 11in;
+          width: 816px; /* 8.5in at 96dpi */
+          min-height: 1056px; /* 11in at 96dpi */
           padding: ${style.marginSize}in;
           font-family: '${style.fontFamily}', serif;
           font-size: ${style.baseFontSize}pt;
@@ -285,8 +285,13 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
 
         @media print {
           body { background: white !important; margin: 0 !important; padding: 0 !important; }
-          .resume-wrapper { width: 100% !important; min-height: auto !important; box-shadow: none !important; margin: 0 !important; padding: ${style.marginSize}in !important; }
-          .header-contact a { text-decoration: none !important; }
+          .resume-wrapper { 
+            width: 100% !important; 
+            min-height: auto !important; 
+            box-shadow: none !important; 
+            margin: 0 !important; 
+            padding: ${style.marginSize}in !important; 
+          }
           @page { margin: 0; size: auto; }
         }
       `}</style>
