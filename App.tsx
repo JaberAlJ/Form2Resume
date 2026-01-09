@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { 
   FileText, 
   Download, 
@@ -31,18 +31,78 @@ import {
   Palette,
   Type,
   AlignLeft,
-  Square
+  Square,
+  AlertCircle
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, EducationEntry, ExperienceEntry, ProjectEntry, ContactLink, SkillCategory, CertificationEntry, LeadershipEntry, HonorEntry, PublicationEntry, VolunteerEntry, StyleConfig } from './types';
 import ResumePreview from './components/ResumePreview';
 import { exportToHtml, printToPdf } from './utils/export';
 
+// Validation Helpers
+const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const validateUrl = (url: string) => {
+  if (!url) return true;
+  try { 
+    const testUrl = url.startsWith('http') ? url : `https://${url}`;
+    new URL(testUrl); 
+    return true; 
+  } catch { return false; }
+};
+
 const App: React.FC = () => {
   const [data, setData] = useState<ResumeData>(INITIAL_RESUME_DATA);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'split'>('split');
   const [sidebarTab, setSidebarTab] = useState<'content' | 'layout' | 'styles'>('content');
   const [zoom, setZoom] = useState(1);
+
+  // Derived Validation State
+  const errors = useMemo(() => {
+    const e: any = { header: {}, education: [], experience: [], projects: [], certifications: [], leadership: [], honors: [], publications: [], volunteer: [], skills: [] };
+    
+    // Header
+    if (!data.header.fullName.trim()) e.header.fullName = "Required";
+    if (!data.header.location.trim()) e.header.location = "Required";
+    if (!data.header.phone.trim()) e.header.phone = "Required";
+    if (!data.header.email.trim()) e.header.email = "Required";
+    else if (!validateEmail(data.header.email)) e.header.email = "Invalid format";
+    
+    e.header.links = data.header.links.map(l => ({
+      url: l.url && !validateUrl(l.url) ? "Invalid URL" : ""
+    }));
+
+    // Education
+    e.education = data.education.map(item => ({
+      university: !item.university.trim() ? "Required" : "",
+      degree: !item.degree.trim() ? "Required" : "",
+      graduationDate: !item.graduationDate.trim() ? "Required" : ""
+    }));
+
+    // Experience
+    e.experience = data.experience.map(item => ({
+      jobTitle: !item.jobTitle.trim() ? "Required" : "",
+      organization: !item.organization.trim() ? "Required" : "",
+      startDate: !item.startDate.trim() ? "Required" : ""
+    }));
+
+    // Projects
+    e.projects = data.projects.map(item => ({
+      title: !item.title.trim() ? "Required" : "",
+      startDate: !item.startDate.trim() ? "Required" : ""
+    }));
+
+    return e;
+  }, [data]);
+
+  const hasAnyErrors = useMemo(() => {
+    const check = (obj: any): boolean => {
+      if (typeof obj === 'string') return obj !== "";
+      if (Array.isArray(obj)) return obj.some(check);
+      if (typeof obj === 'object' && obj !== null) return Object.values(obj).some(check);
+      return false;
+    };
+    return check(errors);
+  }, [errors]);
 
   const updateHeader = (field: string, value: string) => {
     setData(prev => ({
@@ -52,10 +112,10 @@ const App: React.FC = () => {
   };
 
   const addHeaderLink = () => {
-    const newLink: ContactLink = { id: Math.random().toString(36).substr(2, 9), label: '', url: '' };
+    const newId = Math.random().toString(36).substr(2, 9);
     setData(prev => ({
       ...prev,
-      header: { ...prev.header, links: [...prev.header.links, newLink] }
+      header: { ...prev.header, links: [...prev.header.links, { id: newId, label: '', url: '' }] }
     }));
   };
 
@@ -171,9 +231,17 @@ const App: React.FC = () => {
             <div className="p-2 bg-blue-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
             <h1 className="font-bold text-slate-800 tracking-tight">ATS Pro <span className="text-blue-600">Resume</span></h1>
           </div>
-          <div className="flex gap-1">
-            <button onClick={() => exportToHtml(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Export HTML"><Download className="w-4 h-4" /></button>
-            <button onClick={() => printToPdf()} className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm">PDF</button>
+          <div className="flex items-center gap-3">
+            {hasAnyErrors && sidebarTab === 'content' && (
+              <div className="flex items-center gap-1 text-red-500" title="Review incomplete fields">
+                <AlertCircle className="w-4 h-4" />
+                <span className="text-[10px] font-bold uppercase hidden lg:block">Review Required</span>
+              </div>
+            )}
+            <div className="flex gap-1">
+              <button onClick={() => exportToHtml(data)} className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" title="Export HTML"><Download className="w-4 h-4" /></button>
+              <button onClick={() => printToPdf()} className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm">PDF</button>
+            </div>
           </div>
         </header>
 
@@ -284,29 +352,80 @@ const App: React.FC = () => {
             <section className="space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><User className="w-5 h-5 text-blue-600" /><h2 className="font-bold text-slate-800">Contact Information</h2></div>
               <div className="grid grid-cols-1 gap-4">
-                <InputField label="Full Name" value={data.header.fullName} onChange={v => updateHeader('fullName', v)} />
-                <InputField label="City, State, ZIP" value={data.header.location} onChange={v => updateHeader('location', v)} />
+                <InputField required label="Full Name" value={data.header.fullName} onChange={v => updateHeader('fullName', v)} error={errors.header.fullName} />
+                <InputField required label="City, State, ZIP" value={data.header.location} onChange={v => updateHeader('location', v)} error={errors.header.location} />
                 <div className="grid grid-cols-2 gap-4">
-                  <InputField label="Phone" value={data.header.phone} onChange={v => updateHeader('phone', v)} />
-                  <InputField label="Email" value={data.header.email} onChange={v => updateHeader('email', v)} />
+                  <InputField required label="Phone" type="tel" value={data.header.phone} onChange={v => updateHeader('phone', v)} error={errors.header.phone} />
+                  <InputField required label="Email" type="email" value={data.header.email} onChange={v => updateHeader('email', v)} error={errors.header.email} />
                 </div>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Additional Links</label><button onClick={addHeaderLink} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase flex items-center gap-1"><Plus className="w-3 h-3" /> Add Link</button></div>
-                  {data.header.links.map(link => (
-                    <div key={link.id} className="flex gap-2 items-end group">
+                  {data.header.links.map((link, idx) => (
+                    <div key={link.id} className="flex gap-2 items-start group">
                       <div className="flex-1 grid grid-cols-2 gap-2">
                         <InputField label="Label" value={link.label} onChange={v => updateHeaderLink(link.id, 'label', v)} placeholder="LinkedIn..." />
-                        <InputField label="URL / Handle" value={link.url} onChange={v => updateHeaderLink(link.id, 'url', v)} placeholder="username" />
+                        <InputField label="URL / Handle" value={link.url} onChange={v => updateHeaderLink(link.id, 'url', v)} placeholder="username" error={errors.header.links[idx]?.url} />
                       </div>
-                      <button onClick={() => removeHeaderLink(link.id)} className="p-2 mb-0.5 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                      <button onClick={() => removeHeaderLink(link.id)} className="p-2 mt-4 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   ))}
                 </div>
               </div>
             </section>
-            {data.enabledSections.education && <FormSection icon={<GraduationCap className="w-5 h-5 text-blue-600" />} title="Education" onAdd={() => addEntry('education')}>{data.education.map((edu) => <EntryWrapper key={edu.id} onRemove={() => removeEntry('education', edu.id)}><InputField label="University" value={edu.university} onChange={v => updateEntry('education', edu.id, 'university', v)} /><InputField label="College" value={edu.college} onChange={v => updateEntry('education', edu.id, 'college', v)} /><div className="grid grid-cols-2 gap-3"><InputField label="Degree" value={edu.degree} onChange={v => updateEntry('education', edu.id, 'degree', v)} /><InputField label="Major" value={edu.major} onChange={v => updateEntry('education', edu.id, 'major', v)} /></div><div className="grid grid-cols-3 gap-3"><InputField label="Minor" value={edu.minor || ''} onChange={v => updateEntry('education', edu.id, 'minor', v)} /><InputField label="Grad Date" value={edu.graduationDate} onChange={v => updateEntry('education', edu.id, 'graduationDate', v)} /><InputField label="GPA" value={edu.gpa} onChange={v => updateEntry('education', edu.id, 'gpa', v)} /></div><InputField label="Coursework" value={edu.coursework} onChange={v => updateEntry('education', edu.id, 'coursework', v)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.experience && <FormSection icon={<Briefcase className="w-5 h-5 text-blue-600" />} title="Experience" onAdd={() => addEntry('experience')}>{data.experience.map((exp) => <EntryWrapper key={exp.id} onRemove={() => removeEntry('experience', exp.id)}><InputField label="Job Title" value={exp.jobTitle} onChange={v => updateEntry('experience', exp.id, 'jobTitle', v)} /><InputField label="Organization" value={exp.organization} onChange={v => updateEntry('experience', exp.id, 'organization', v)} /><div className="grid grid-cols-2 gap-3"><InputField label="Start" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} /><InputField label="End" value={exp.endDate} onChange={v => updateEntry('experience', exp.id, 'endDate', v)} /></div><BulletPoints bullets={exp.bullets} onAdd={() => addBullet('experience', exp.id)} onChange={(idx, v) => updateBullet('experience', exp.id, idx, v)} onRemove={(idx) => removeBullet('experience', exp.id, idx)} /></EntryWrapper>)}</FormSection>}
-            {data.enabledSections.projects && <FormSection icon={<FolderKanban className="w-5 h-5 text-blue-600" />} title="Projects" onAdd={() => addEntry('projects')}>{data.projects.map((proj) => <EntryWrapper key={proj.id} onRemove={() => removeEntry('projects', proj.id)}><InputField label="Title" value={proj.title} onChange={v => updateEntry('projects', proj.id, 'title', v)} /><InputField label="Org" value={proj.organization} onChange={v => updateEntry('projects', proj.id, 'organization', v)} /><div className="grid grid-cols-2 gap-3"><InputField label="Start" value={proj.startDate} onChange={v => updateEntry('projects', proj.id, 'startDate', v)} /><InputField label="End" value={proj.endDate} onChange={v => updateEntry('projects', proj.id, 'endDate', v)} /></div><BulletPoints bullets={proj.bullets} onAdd={() => addBullet('projects', proj.id)} onChange={(idx, v) => updateBullet('projects', proj.id, idx, v)} onRemove={(idx) => removeBullet('projects', proj.id, idx)} /></EntryWrapper>)}</FormSection>}
+            
+            {data.enabledSections.education && (
+              <FormSection icon={<GraduationCap className="w-5 h-5 text-blue-600" />} title="Education" onAdd={() => addEntry('education')}>
+                {data.education.map((edu, idx) => (
+                  <EntryWrapper key={edu.id} onRemove={() => removeEntry('education', edu.id)}>
+                    <InputField required label="University" value={edu.university} onChange={v => updateEntry('education', edu.id, 'university', v)} error={errors.education[idx]?.university} />
+                    <InputField label="College / School" value={edu.college} onChange={v => updateEntry('education', edu.id, 'college', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField required label="Degree" value={edu.degree} onChange={v => updateEntry('education', edu.id, 'degree', v)} error={errors.education[idx]?.degree} />
+                      <InputField label="Major" value={edu.major} onChange={v => updateEntry('education', edu.id, 'major', v)} />
+                    </div>
+                    <div className="grid grid-cols-3 gap-3">
+                      <InputField label="Minor" value={edu.minor || ''} onChange={v => updateEntry('education', edu.id, 'minor', v)} />
+                      <InputField required label="Grad Date" value={edu.graduationDate} onChange={v => updateEntry('education', edu.id, 'graduationDate', v)} error={errors.education[idx]?.graduationDate} />
+                      <InputField label="GPA" value={edu.gpa} onChange={v => updateEntry('education', edu.id, 'gpa', v)} />
+                    </div>
+                    <InputField label="Relevant Coursework" value={edu.coursework} onChange={v => updateEntry('education', edu.id, 'coursework', v)} placeholder="e.g., Data Structures, AI" />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.experience && (
+              <FormSection icon={<Briefcase className="w-5 h-5 text-blue-600" />} title="Experience" onAdd={() => addEntry('experience')}>
+                {data.experience.map((exp, idx) => (
+                  <EntryWrapper key={exp.id} onRemove={() => removeEntry('experience', exp.id)}>
+                    <InputField required label="Job Title" value={exp.jobTitle} onChange={v => updateEntry('experience', exp.id, 'jobTitle', v)} error={errors.experience[idx]?.jobTitle} />
+                    <InputField required label="Organization" value={exp.organization} onChange={v => updateEntry('experience', exp.id, 'organization', v)} error={errors.experience[idx]?.organization} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField required label="Start Date" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} error={errors.experience[idx]?.startDate} />
+                      <InputField label="End Date" value={exp.endDate} onChange={v => updateEntry('experience', exp.id, 'endDate', v)} />
+                    </div>
+                    <BulletPoints bullets={exp.bullets} onAdd={() => addBullet('experience', exp.id)} onChange={(idx, v) => updateBullet('experience', exp.id, idx, v)} onRemove={(idx) => removeBullet('experience', exp.id, idx)} />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
+            {data.enabledSections.projects && (
+              <FormSection icon={<FolderKanban className="w-5 h-5 text-blue-600" />} title="Projects" onAdd={() => addEntry('projects')}>
+                {data.projects.map((proj, idx) => (
+                  <EntryWrapper key={proj.id} onRemove={() => removeEntry('projects', proj.id)}>
+                    <InputField required label="Title" value={proj.title} onChange={v => updateEntry('projects', proj.id, 'title', v)} error={errors.projects[idx]?.title} />
+                    <InputField label="Organization / Course" value={proj.organization} onChange={v => updateEntry('projects', proj.id, 'organization', v)} />
+                    <div className="grid grid-cols-2 gap-3">
+                      <InputField required label="Start Date" value={proj.startDate} onChange={v => updateEntry('projects', proj.id, 'startDate', v)} error={errors.projects[idx]?.startDate} />
+                      <InputField label="End Date" value={proj.endDate} onChange={v => updateEntry('projects', proj.id, 'endDate', v)} />
+                    </div>
+                    <BulletPoints bullets={proj.bullets} onAdd={() => addBullet('projects', proj.id)} onChange={(idx, v) => updateBullet('projects', proj.id, idx, v)} onRemove={(idx) => removeBullet('projects', proj.id, idx)} />
+                  </EntryWrapper>
+                ))}
+              </FormSection>
+            )}
+
             {data.enabledSections.certifications && <FormSection icon={<ShieldCheck className="w-5 h-5 text-blue-600" />} title="Certifications" onAdd={() => addEntry('certifications')}>{data.certifications.map((cert) => <EntryWrapper key={cert.id} onRemove={() => removeEntry('certifications', cert.id)}><InputField label="Name" value={cert.name} onChange={v => updateEntry('certifications', cert.id, 'name', v)} /><InputField label="Org" value={cert.organization} onChange={v => updateEntry('certifications', cert.id, 'organization', v)} /><InputField label="Date" value={cert.date} onChange={v => updateEntry('certifications', cert.id, 'date', v)} /></EntryWrapper>)}</FormSection>}
             {data.enabledSections.leadership && <FormSection icon={<Users className="w-5 h-5 text-blue-600" />} title="Leadership" onAdd={() => addEntry('leadership')}>{data.leadership.map((lead) => <EntryWrapper key={lead.id} onRemove={() => removeEntry('leadership', lead.id)}><InputField label="Role" value={lead.role} onChange={v => updateEntry('leadership', lead.id, 'role', v)} /><InputField label="Org" value={lead.organization} onChange={v => updateEntry('leadership', lead.id, 'organization', v)} /><BulletPoints bullets={lead.bullets} onAdd={() => addBullet('leadership', lead.id)} onChange={(idx, v) => updateBullet('leadership', lead.id, idx, v)} onRemove={(idx) => removeBullet('leadership', lead.id, idx)} /></EntryWrapper>)}</FormSection>}
             {data.enabledSections.honors && <FormSection icon={<Award className="w-5 h-5 text-blue-600" />} title="Honors" onAdd={() => addEntry('honors')}>{data.honors.map((honor) => <EntryWrapper key={honor.id} onRemove={() => removeEntry('honors', honor.id)}><InputField label="Name" value={honor.name} onChange={v => updateEntry('honors', honor.id, 'name', v)} /><InputField label="Year" value={honor.year} onChange={v => updateEntry('honors', honor.id, 'year', v)} /></EntryWrapper>)}</FormSection>}
@@ -353,12 +472,41 @@ const StyleOption: React.FC<{ label: string; icon: React.ReactNode; children: Re
 const FormSection: React.FC<{ icon: React.ReactNode; title: string; onAdd: () => void; children: React.ReactNode }> = ({ icon, title, onAdd, children }) => (
   <section className="space-y-4"><div className="flex items-center justify-between border-b border-slate-100 pb-2"><div className="flex items-center gap-2">{icon}<h2 className="font-bold text-slate-800">{title}</h2></div><button onClick={onAdd} className="p-1 hover:bg-blue-50 text-blue-600 rounded transition-colors"><Plus className="w-5 h-5" /></button></div>{children}</section>
 );
+
 const EntryWrapper: React.FC<{ onRemove: () => void; children: React.ReactNode }> = ({ onRemove, children }) => (
   <div className="p-4 bg-slate-50 rounded-lg border border-slate-200 space-y-3 relative group"><button onClick={onRemove} className="absolute top-2 right-2 p-1 text-slate-400 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity"><Trash2 className="w-4 h-4" /></button>{children}</div>
 );
-const InputField: React.FC<{ label: string; value: string; onChange: (v: string) => void; placeholder?: string }> = ({ label, value, onChange, placeholder }) => (
-  <div className="space-y-1 w-full"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">{label}</label><input type="text" value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all placeholder:text-slate-400" /></div>
+
+const InputField: React.FC<{ 
+  label: string; 
+  value: string; 
+  onChange: (v: string) => void; 
+  placeholder?: string;
+  required?: boolean;
+  error?: string;
+  type?: string;
+}> = ({ label, value, onChange, placeholder, required, error, type = "text" }) => (
+  <div className="space-y-1 w-full">
+    <div className="flex justify-between items-center">
+      <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+        {label} {required && <span className="text-red-500">*</span>}
+      </label>
+      {error && <span className="text-[9px] font-bold text-red-500 uppercase tracking-tighter">{error}</span>}
+    </div>
+    <input 
+      type={type} 
+      value={value} 
+      onChange={e => onChange(e.target.value)} 
+      placeholder={placeholder} 
+      className={`w-full px-3 py-2 bg-white border rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 transition-all placeholder:text-slate-400 ${
+        error 
+          ? 'border-red-300 focus:ring-red-500/20 focus:border-red-500' 
+          : 'border-slate-200 focus:ring-blue-500/20 focus:border-blue-500'
+      }`} 
+    />
+  </div>
 );
+
 const BulletPoints: React.FC<{ bullets: string[]; onAdd: () => void; onChange: (idx: number, val: string) => void; onRemove: (idx: number) => void }> = ({ bullets, onAdd, onChange, onRemove }) => (
   <div className="space-y-2"><div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Bullet Points</label><button onClick={onAdd} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase tracking-tighter flex items-center gap-1"><Plus className="w-3 h-3" /> Add Bullet</button></div>{bullets.map((bullet, idx) => (<div key={idx} className="flex gap-2 group"><textarea rows={1} value={bullet} onChange={e => { onChange(idx, e.target.value); e.target.style.height = 'inherit'; e.target.style.height = `${e.target.scrollHeight}px`; }} onFocus={e => { e.target.style.height = 'inherit'; e.target.style.height = `${e.target.scrollHeight}px`; }} className="flex-1 px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/20 placeholder:text-slate-400" /><button onClick={() => onRemove(idx)} className="p-2 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button></div>))}</div>
 );
