@@ -25,7 +25,7 @@ export const exportToHtml = (data: ResumeData) => {
     }
     .resume-wrapper {
       box-shadow: 0 0 10px rgba(0,0,0,0.1);
-      margin: 20px auto;
+      margin: 40px auto;
     }
     @media print {
       .resume-wrapper {

@@ -244,7 +244,6 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
           line-height: ${style.lineSpacing};
           box-sizing: border-box;
           background: white;
-          margin: 0 auto;
         }
         .header-name {
           font-size: ${style.baseFontSize + 7}pt;
@@ -290,9 +289,9 @@ const ResumePreview: React.FC<Props> = ({ data }) => {
             min-height: auto !important; 
             box-shadow: none !important; 
             margin: 0 !important; 
-            padding: ${style.marginSize}in !important; 
+            padding: 0 ${style.marginSize}in !important; 
           }
-          @page { margin: 0; size: auto; }
+          @page { margin: 0; size: A4; }
         }
       `}</style>
       
