@@ -42,6 +42,18 @@ export const exportToHtml = (data: ResumeData, isDarkMode: boolean = false) => {
 </head>
 <body>
   ${container.outerHTML}
+  
+  <div style="position: fixed; bottom: 20px; right: 20px; font-family: sans-serif;" class="no-print">
+    <button onclick="window.print()" style="background: #1E88E5; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+      Print to PDF
+    </button>
+  </div>
+
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
 </body>
 </html>
   `;
