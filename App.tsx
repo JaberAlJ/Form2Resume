@@ -61,7 +61,7 @@ const App: React.FC = () => {
   const [data, setData] = useState<ResumeData>(INITIAL_RESUME_DATA);
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [sidebarTab, setSidebarTab] = useState<'content' | 'layout' | 'styles'>('content');
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(0.8);
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -94,7 +94,7 @@ const App: React.FC = () => {
         if (availableWidth < 816) {
           setZoom(availableWidth / 816);
         } else {
-          setZoom(1);
+          setZoom(0.8);
         }
       }
       
@@ -379,9 +379,9 @@ const App: React.FC = () => {
   const isPreviewOnly = activeTab === 'preview';
 
   return (
-    <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
+    <div className="h-dvh flex flex-col md:flex-row overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <aside className={`
-        fixed inset-y-0 left-0 z-40 w-full md:relative md:flex md:flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
+        fixed inset-y-0 left-0 z-40 w-full flex flex-col md:relative md:flex h-dvh border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
       `}>
         
         <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30 transition-colors">
@@ -787,23 +787,13 @@ const App: React.FC = () => {
         )}
       </aside>
 
-      <main 
-        className={`flex-1 overflow-hidden bg-slate-100 dark:bg-slate-950 flex flex-col relative no-print transition-colors duration-300 
-          ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'} 
-          ${isPreviewOnly ? 'md:w-full' : ''}`}
-      >
-        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 p-1.5 rounded-full shadow-lg z-40 transition-all hover:bg-white dark:hover:bg-slate-900">
+      <main className={`flex-1 overflow-hidden bg-slate-100 dark:bg-slate-950 flex flex-col relative no-print transition-colors duration-300 ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'}`}>
+        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 p-1.5 rounded-full shadow-lg z-20 transition-all hover:bg-white dark:hover:bg-slate-900">
           <div className="flex items-center border-r border-slate-200 dark:border-slate-800 pr-1 mr-1">
             <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors"><ZoomOut className="w-4 h-4" /></button>
             <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 w-10 text-center select-none">{Math.round(zoom * 100)}%</span>
             <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors"><ZoomIn className="w-4 h-4" /></button>
-            <button onClick={() => {
-              if (previewContainerRef.current) {
-                const containerWidth = previewContainerRef.current.clientWidth;
-                const padding = window.innerWidth < 768 ? 32 : 96;
-                setZoom((containerWidth - padding) / 816);
-              }
-            }} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
+            <button onClick={() => setZoom(0.8)} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
           </div>
           <div className="hidden md:flex items-center">
             <button onClick={() => setActiveTab(activeTab === 'preview' ? 'edit' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
