@@ -34,7 +34,8 @@ import {
   Square,
   AlertCircle,
   FileJson,
-  Upload
+  Upload,
+  Loader2
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, StyleConfig } from './types';
@@ -61,6 +62,8 @@ const App: React.FC = () => {
   const [sidebarTab, setSidebarTab] = useState<'content' | 'layout' | 'styles'>('content');
   const [zoom, setZoom] = useState(1);
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
+  const [isExporting, setIsExporting] = useState<boolean>(false);
+  
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -339,6 +342,25 @@ const App: React.FC = () => {
     e.target.value = '';
   };
 
+  const performExport = async (type: 'html' | 'json' | 'pdf') => {
+    if (hasAnyErrors) {
+      alert("Please fix the errors in your resume before exporting.");
+      return;
+    }
+    
+    setIsExporting(true);
+    // Add artificial delay to provide feedback even if the operation is fast
+    await new Promise(resolve => setTimeout(resolve, 800));
+    
+    try {
+      if (type === 'html') exportToHtml(data);
+      else if (type === 'json') exportToJson(data);
+      else if (type === 'pdf') printToPdf();
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   const isPreviewOnly = activeTab === 'preview';
 
   return (
@@ -368,31 +390,36 @@ const App: React.FC = () => {
                 accept=".json"
               />
               <button 
+                disabled={isExporting}
                 onClick={() => fileInputRef.current?.click()} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
                 title="Import JSON"
               >
                 <Upload className="w-4 h-4" />
               </button>
               <button 
-                onClick={() => exportToJson(data)} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                disabled={isExporting}
+                onClick={() => performExport('json')} 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
                 title="Export JSON"
               >
-                <FileJson className="w-4 h-4" />
+                {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <FileJson className="w-4 h-4" />}
               </button>
               <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
               <button 
-                onClick={() => exportToHtml(data)} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
+                disabled={isExporting}
+                onClick={() => performExport('html')} 
+                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
                 title="Export as standalone HTML file"
               >
-                <Download className="w-4 h-4" />
+                {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <Download className="w-4 h-4" />}
               </button>
               <button 
-                onClick={() => printToPdf()} 
-                className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm"
+                disabled={isExporting}
+                onClick={() => performExport('pdf')} 
+                className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm disabled:opacity-50 flex items-center gap-2"
               >
+                {isExporting && <Loader2 className="w-3 h-3 animate-spin" />}
                 PDF
               </button>
             </div>
