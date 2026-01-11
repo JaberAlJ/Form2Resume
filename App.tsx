@@ -57,7 +57,7 @@ const validateUrl = (url: string) => {
 
 const App: React.FC = () => {
   const [data, setData] = useState<ResumeData>(INITIAL_RESUME_DATA);
-  const [activeTab, setActiveTab] = useState<'edit' | 'preview' | 'split'>('split');
+  const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [sidebarTab, setSidebarTab] = useState<'content' | 'layout' | 'styles'>('content');
   const [zoom, setZoom] = useState(1);
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
@@ -343,9 +343,9 @@ const App: React.FC = () => {
 
   return (
     <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50">
-      <aside className={`w-full md:w-1/2 lg:w-5/12 xl:w-4/12 flex flex-col h-screen border-r border-slate-200 bg-white shadow-xl z-20 transition-all duration-300 no-print 
-        ${activeTab === 'preview' ? 'hidden md:flex' : 'flex'}
-        ${isPreviewOnly ? 'md:-translate-x-full md:w-0 overflow-hidden opacity-0' : 'translate-x-0 opacity-100'}`}>
+      <aside className={`
+        fixed inset-y-0 left-0 z-40 w-full md:relative md:flex md:flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
+      `}>
         
         <header className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-30">
           <div className="flex items-center gap-2">
@@ -385,7 +385,7 @@ const App: React.FC = () => {
               <button 
                 onClick={() => exportToHtml(data)} 
                 className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600" 
-                title="Export HTML"
+                title="Export as standalone HTML file"
               >
                 <Download className="w-4 h-4" />
               </button>
@@ -757,7 +757,7 @@ const App: React.FC = () => {
             }} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
           </div>
           <div className="hidden md:flex items-center">
-            <button onClick={() => setActiveTab(activeTab === 'preview' ? 'split' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 text-slate-600'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
+            <button onClick={() => setActiveTab(activeTab === 'preview' ? 'edit' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 text-slate-600'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
           </div>
         </header>
 
@@ -788,9 +788,9 @@ const App: React.FC = () => {
         </div>
       </main>
 
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 md:hidden flex gap-1 bg-slate-900/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 no-print">
-        <button onClick={() => setActiveTab('edit')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'edit' ? 'bg-white text-slate-900 shadow-lg' : 'text-white hover:bg-white/10'}`}><Layout className="w-4 h-4" />Edit</button>
-        <button onClick={() => setActiveTab('preview')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'preview' ? 'bg-white text-slate-900 shadow-lg' : 'text-white hover:bg-white/10'}`}><Eye className="w-4 h-4" />Preview</button>
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-slate-900/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 no-print">
+        <button onClick={() => setActiveTab('edit')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'edit' ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}><Layout className="w-4 h-4" />Edit</button>
+        <button onClick={() => setActiveTab('preview')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'preview' ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}><Eye className="w-4 h-4" />Preview</button>
       </div>
     </div>
   );
