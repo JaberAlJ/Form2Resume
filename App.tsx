@@ -1,4 +1,3 @@
-
 import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   FileText, 
@@ -35,7 +34,9 @@ import {
   AlertCircle,
   FileJson,
   Upload,
-  Loader2
+  Loader2,
+  Sun,
+  Moon
 } from 'lucide-react';
 import { INITIAL_RESUME_DATA } from './constants';
 import { ResumeData, SectionType, StyleConfig } from './types';
@@ -63,10 +64,24 @@ const App: React.FC = () => {
   const [zoom, setZoom] = useState(1);
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
   const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
+    return localStorage.getItem('theme') === 'dark' || 
+      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  });
   
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isDarkMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [isDarkMode]);
 
   // Auto-fit zoom and measure height
   useEffect(() => {
@@ -353,7 +368,7 @@ const App: React.FC = () => {
     await new Promise(resolve => setTimeout(resolve, 800));
     
     try {
-      if (type === 'html') exportToHtml(data);
+      if (type === 'html') exportToHtml(data, isDarkMode);
       else if (type === 'json') exportToJson(data);
       else if (type === 'pdf') printToPdf();
     } finally {
@@ -364,17 +379,24 @@ const App: React.FC = () => {
   const isPreviewOnly = activeTab === 'preview';
 
   return (
-    <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50">
+    <div className="h-screen flex flex-col md:flex-row overflow-hidden bg-slate-50 dark:bg-slate-950 transition-colors duration-300">
       <aside className={`
         fixed inset-y-0 left-0 z-40 w-full md:relative md:flex md:flex-col h-screen border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
       `}>
         
-        <header className="p-4 border-b border-slate-200 bg-white flex items-center justify-between shrink-0 z-30">
+        <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30 transition-colors">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-blue-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
-            <h1 className="font-bold text-slate-800 tracking-tight">Form2<span className="text-blue-600">Resume</span></h1>
+            <h1 className="font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors">Form2<span className="text-blue-600">Resume</span></h1>
           </div>
           <div className="flex items-center gap-3">
+            <button 
+              onClick={() => setIsDarkMode(!isDarkMode)}
+              className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400"
+              title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            >
+              {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
             {hasAnyErrors && sidebarTab === 'content' && (
               <div className="flex items-center gap-1 text-red-500" title="Review incomplete fields">
                 <AlertCircle className="w-4 h-4" />
@@ -392,7 +414,7 @@ const App: React.FC = () => {
               <button 
                 disabled={isExporting}
                 onClick={() => fileInputRef.current?.click()} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
                 title="Import JSON"
               >
                 <Upload className="w-4 h-4" />
@@ -400,16 +422,16 @@ const App: React.FC = () => {
               <button 
                 disabled={isExporting}
                 onClick={() => performExport('json')} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
                 title="Export JSON"
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <FileJson className="w-4 h-4" />}
               </button>
-              <div className="w-[1px] h-4 bg-slate-200 mx-1"></div>
+              <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
               <button 
                 disabled={isExporting}
                 onClick={() => performExport('html')} 
-                className="p-2 hover:bg-slate-200 rounded-md transition-colors text-slate-600 disabled:opacity-50" 
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
                 title="Export as standalone HTML file"
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <Download className="w-4 h-4" />}
@@ -426,49 +448,49 @@ const App: React.FC = () => {
           </div>
         </header>
 
-        <div className="flex bg-slate-50 border-b border-slate-200 shrink-0 p-1">
-          <button onClick={() => setSidebarTab('content')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'content' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><PenLine className="w-3.5 h-3.5" />Content</button>
-          <button onClick={() => setSidebarTab('layout')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'layout' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Layout className="w-3.5 h-3.5" />Layout</button>
-          <button onClick={() => setSidebarTab('styles')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'styles' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'}`}><Palette className="w-3.5 h-3.5" />Styles</button>
+        <div className="flex bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 shrink-0 p-1 transition-colors">
+          <button onClick={() => setSidebarTab('content')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'content' ? 'bg-white dark:bg-slate-800 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}><PenLine className="w-3.5 h-3.5" />Content</button>
+          <button onClick={() => setSidebarTab('layout')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'layout' ? 'bg-white dark:bg-slate-800 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}><Layout className="w-3.5 h-3.5" />Layout</button>
+          <button onClick={() => setSidebarTab('styles')} className={`flex-1 flex items-center justify-center gap-2 py-2 text-xs font-bold rounded-md transition-all ${sidebarTab === 'styles' ? 'bg-white dark:bg-slate-800 text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700 dark:text-slate-400'}`}><Palette className="w-3.5 h-3.5" />Styles</button>
         </div>
 
         {sidebarTab === 'layout' && (
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30">
-            <div className="flex items-center gap-2 mb-6"><Layout className="w-4 h-4 text-blue-600" /><h2 className="text-sm font-bold text-slate-700 uppercase tracking-widest">Section Arrangement</h2></div>
+          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 dark:bg-slate-900/50 transition-colors">
+            <div className="flex items-center gap-2 mb-6"><Layout className="w-4 h-4 text-blue-600" /><h2 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">Section Arrangement</h2></div>
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl opacity-50 cursor-not-allowed">
-                <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><User className="w-4 h-4 text-slate-400" /></div><span className="text-sm font-bold text-slate-600">HEADER</span></div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter bg-slate-100 px-2 py-1 rounded">Fixed Top</span>
+              <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl opacity-50 cursor-not-allowed">
+                <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center"><User className="w-4 h-4 text-slate-400 dark:text-slate-500" /></div><span className="text-sm font-bold text-slate-600 dark:text-slate-400">HEADER</span></div>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tighter bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">Fixed Top</span>
               </div>
               {data.sectionOrder.map((section, idx) => (
-                <div key={section} className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl shadow-sm hover:border-blue-200 transition-all group">
+                <div key={section} className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-sm hover:border-blue-200 dark:hover:border-blue-900 transition-all group">
                   <div className="flex items-center gap-3">
-                    <button onClick={() => toggleSection(section)} className={`transition-colors p-1 rounded-md hover:bg-slate-50 ${data.enabledSections[section] ? 'text-blue-600' : 'text-slate-300'}`}>{data.enabledSections[section] ? <ToggleRight className="w-6 h-6" /> : <ToggleLeft className="w-6 h-6" />}</button>
-                    <span className={`text-sm font-bold uppercase tracking-tight ${data.enabledSections[section] ? 'text-slate-800' : 'text-slate-400 line-through'}`}>{section}</span>
+                    <button onClick={() => toggleSection(section)} className={`transition-colors p-1 rounded-md hover:bg-slate-50 dark:hover:bg-slate-700 ${data.enabledSections[section] ? 'text-blue-600' : 'text-slate-300 dark:text-slate-600'}`}>{data.enabledSections[section] ? <ToggleRight className="w-6 h-6" /> : <ToggleLeft className="w-6 h-6" />}</button>
+                    <span className={`text-sm font-bold uppercase tracking-tight ${data.enabledSections[section] ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 dark:text-slate-600 line-through'}`}>{section}</span>
                   </div>
                   <div className="flex gap-1">
-                    <button disabled={idx === 0} onClick={() => moveSection(idx, 'up')} className="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-400 disabled:opacity-20 transition-all"><ChevronUp className="w-4 h-4" /></button>
-                    <button disabled={idx === data.sectionOrder.length - 1} onClick={() => moveSection(idx, 'down')} className="p-2 hover:bg-blue-50 hover:text-blue-600 rounded-lg text-slate-400 disabled:opacity-20 transition-all"><ChevronDown className="w-4 h-4" /></button>
+                    <button disabled={idx === 0} onClick={() => moveSection(idx, 'up')} className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 rounded-lg text-slate-400 dark:text-slate-500 disabled:opacity-20 transition-all"><ChevronUp className="w-4 h-4" /></button>
+                    <button disabled={idx === data.sectionOrder.length - 1} onClick={() => moveSection(idx, 'down')} className="p-2 hover:bg-blue-50 dark:hover:bg-blue-900/30 hover:text-blue-600 rounded-lg text-slate-400 dark:text-slate-500 disabled:opacity-20 transition-all"><ChevronDown className="w-4 h-4" /></button>
                   </div>
                 </div>
               ))}
-              <div className="flex items-center justify-between p-4 bg-white border border-slate-200 rounded-xl opacity-50 cursor-not-allowed">
-                <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center"><Wrench className="w-4 h-4 text-slate-400" /></div><span className="text-sm font-bold text-slate-600">SKILLS</span></div>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter bg-slate-100 px-2 py-1 rounded">Fixed Bottom</span>
+              <div className="flex items-center justify-between p-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl opacity-50 cursor-not-allowed">
+                <div className="flex items-center gap-3"><div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-700 flex items-center justify-center"><Wrench className="w-4 h-4 text-slate-400 dark:text-slate-500" /></div><span className="text-sm font-bold text-slate-600 dark:text-slate-400">SKILLS</span></div>
+                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-tighter bg-slate-100 dark:bg-slate-700 px-2 py-1 rounded">Fixed Bottom</span>
               </div>
             </div>
           </div>
         )}
 
         {sidebarTab === 'styles' && (
-          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 space-y-8">
+          <div className="flex-1 overflow-y-auto p-6 bg-slate-50/30 dark:bg-slate-900/50 space-y-8 transition-colors">
             <div>
-              <div className="flex items-center gap-2 mb-4"><Palette className="w-4 h-4 text-blue-600" /><h2 className="text-sm font-bold text-slate-700 uppercase tracking-widest">Global Styles</h2></div>
-              <p className="text-[11px] text-slate-500 mb-6 bg-blue-50/50 p-3 rounded-lg border border-blue-100/50">"These style options are optimized for Applicant Tracking Systems (ATS)."</p>
+              <div className="flex items-center gap-2 mb-4"><Palette className="w-4 h-4 text-blue-600" /><h2 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">Global Styles</h2></div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-6 bg-blue-50/50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100/50 dark:border-blue-900/30">"These style options are optimized for Applicant Tracking Systems (ATS)."</p>
               
               <div className="space-y-6">
                 <StyleOption label="Font Family" icon={<Type className="w-3.5 h-3.5" />}>
-                  <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
+                  <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
                     <option value="Arial">Arial (Sans-Serif)</option>
                     <option value="Times New Roman">Times New Roman (Serif)</option>
                     <option value="Calibri">Calibri (Sans-Serif)</option>
@@ -478,15 +500,15 @@ const App: React.FC = () => {
 
                 <StyleOption label="Base Font Size" icon={<span className="text-[10px] font-bold">12</span>}>
                   <div className="flex items-center gap-4">
-                    <input type="range" min="10" max="12" step="0.5" value={data.style.baseFontSize} onChange={e => updateStyle('baseFontSize', parseFloat(e.target.value))} className="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-blue-600" />
-                    <span className="text-xs font-bold text-slate-600 w-8">{data.style.baseFontSize}pt</span>
+                    <input type="range" min="10" max="12" step="0.5" value={data.style.baseFontSize} onChange={e => updateStyle('baseFontSize', parseFloat(e.target.value))} className="flex-1 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-lg appearance-none cursor-pointer accent-blue-600" />
+                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400 w-8">{data.style.baseFontSize}pt</span>
                   </div>
                 </StyleOption>
 
                 <StyleOption label="Line Spacing" icon={<AlignLeft className="w-3.5 h-3.5" />}>
                   <div className="grid grid-cols-3 gap-2">
                     {[1.0, 1.15, 1.2].map(v => (
-                      <button key={v} onClick={() => updateStyle('lineSpacing', v)} className={`py-1.5 text-xs font-bold rounded border transition-all ${data.style.lineSpacing === v ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`}>{v}</button>
+                      <button key={v} onClick={() => updateStyle('lineSpacing', v)} className={`py-1.5 text-xs font-bold rounded border transition-all ${data.style.lineSpacing === v ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-blue-300 dark:hover:border-blue-700'}`}>{v}</button>
                     ))}
                   </div>
                 </StyleOption>
@@ -494,31 +516,31 @@ const App: React.FC = () => {
                 <StyleOption label="Page Margins" icon={<Square className="w-3.5 h-3.5" />}>
                   <div className="grid grid-cols-3 gap-2">
                     {[0.5, 0.75, 1.0].map(v => (
-                      <button key={v} onClick={() => updateStyle('marginSize', v)} className={`py-1.5 text-xs font-bold rounded border transition-all ${data.style.marginSize === v ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300'}`}>{v}"</button>
+                      <button key={v} onClick={() => updateStyle('marginSize', v)} className={`py-1.5 text-xs font-bold rounded border transition-all ${data.style.marginSize === v ? 'bg-blue-600 border-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:border-blue-300 dark:hover:border-blue-700'}`}>{v}"</button>
                     ))}
                   </div>
                 </StyleOption>
 
                 <StyleOption label="Section Title Emphasis" icon={<Settings2 className="w-3.5 h-3.5" />}>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => updateStyle('headerStyle', 'Bold')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.headerStyle === 'Bold' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>BOLD</button>
-                    <button onClick={() => updateStyle('headerStyle', 'BoldAllCaps')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.headerStyle === 'BoldAllCaps' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>BOLD + CAPS</button>
+                    <button onClick={() => updateStyle('headerStyle', 'Bold')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.headerStyle === 'Bold' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>BOLD</button>
+                    <button onClick={() => updateStyle('headerStyle', 'BoldAllCaps')} className={`py-2 text-[10px] font-bold rounded border transition-all ${data.style.headerStyle === 'BoldAllCaps' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>BOLD + CAPS</button>
                   </div>
                 </StyleOption>
 
                 <StyleOption label="Bullet Style" icon={<span className="text-[12px] font-bold">•</span>}>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => updateStyle('bulletStyle', '•')} className={`py-2 text-sm font-bold rounded border transition-all ${data.style.bulletStyle === '•' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>• Bullet</button>
-                    <button onClick={() => updateStyle('bulletStyle', '-')} className={`py-2 text-sm font-bold rounded border transition-all ${data.style.bulletStyle === '-' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>- Hyphen</button>
+                    <button onClick={() => updateStyle('bulletStyle', '•')} className={`py-2 text-sm font-bold rounded border transition-all ${data.style.bulletStyle === '•' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>• Bullet</button>
+                    <button onClick={() => updateStyle('bulletStyle', '-')} className={`py-2 text-sm font-bold rounded border transition-all ${data.style.bulletStyle === '-' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>- Hyphen</button>
                   </div>
                 </StyleOption>
 
                 <StyleOption label="Text Color" icon={<Palette className="w-3.5 h-3.5" />}>
                   <div className="grid grid-cols-2 gap-2">
-                    <button onClick={() => updateStyle('textColor', 'Black')} className={`flex items-center justify-center gap-2 py-2 text-[10px] font-bold rounded border transition-all ${data.style.textColor === 'Black' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>
+                    <button onClick={() => updateStyle('textColor', 'Black')} className={`flex items-center justify-center gap-2 py-2 text-[10px] font-bold rounded border transition-all ${data.style.textColor === 'Black' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>
                       <div className="w-3 h-3 rounded-full bg-black border border-white/20"></div> BLACK
                     </button>
-                    <button onClick={() => updateStyle('textColor', 'DarkGray')} className={`flex items-center justify-center gap-2 py-2 text-[10px] font-bold rounded border transition-all ${data.style.textColor === 'DarkGray' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white border-slate-200 text-slate-600'}`}>
+                    <button onClick={() => updateStyle('textColor', 'DarkGray')} className={`flex items-center justify-center gap-2 py-2 text-[10px] font-bold rounded border transition-all ${data.style.textColor === 'DarkGray' ? 'bg-blue-600 border-blue-600 text-white' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400'}`}>
                       <div className="w-3 h-3 rounded-full bg-[#333] border border-white/20"></div> DARK GRAY
                     </button>
                   </div>
@@ -529,9 +551,9 @@ const App: React.FC = () => {
         )}
 
         {sidebarTab === 'content' && (
-          <div className="flex-1 overflow-y-auto p-6 space-y-10 scroll-smooth bg-white pb-24 md:pb-6">
+          <div className="flex-1 overflow-y-auto p-6 space-y-10 scroll-smooth bg-white dark:bg-slate-900 pb-24 md:pb-6 transition-colors">
             <section className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-slate-100 pb-2"><User className="w-5 h-5 text-blue-600" /><h2 className="font-bold text-slate-800">Contact Information</h2></div>
+              <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 transition-colors"><User className="w-5 h-5 text-blue-600" /><h2 className="font-bold text-slate-800 dark:text-slate-200">Contact Information</h2></div>
               <div className="grid grid-cols-1 gap-4">
                 <InputField required label="Full Name" value={data.header.fullName} onChange={v => updateHeader('fullName', v)} error={errors.header.fullName} />
                 <InputField required label="City, State, ZIP" value={data.header.location} onChange={v => updateHeader('location', v)} error={errors.header.location} />
@@ -540,14 +562,14 @@ const App: React.FC = () => {
                   <InputField required label="Email" type="email" value={data.header.email} onChange={v => updateHeader('email', v)} error={errors.header.email} />
                 </div>
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Additional Links</label><button onClick={addHeaderLink} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase flex items-center gap-1"><Plus className="w-3 h-3" /> Add Link</button></div>
+                  <div className="flex items-center justify-between"><label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Additional Links</label><button onClick={addHeaderLink} className="text-[10px] font-bold text-blue-600 hover:text-blue-700 uppercase flex items-center gap-1"><Plus className="w-3 h-3" /> Add Link</button></div>
                   {data.header.links.map((link, idx) => (
                     <div key={link.id} className="flex gap-2 items-start group">
                       <div className="flex-1 grid grid-cols-2 gap-2">
                         <InputField label="Label" value={link.label} onChange={v => updateHeaderLink(link.id, 'label', v)} placeholder="LinkedIn..." />
                         <InputField label="URL / Handle" value={link.url} onChange={v => updateHeaderLink(link.id, 'url', v)} placeholder="username" error={errors.header.links[idx]?.url} />
                       </div>
-                      <button onClick={() => removeHeaderLink(link.id)} className="p-2 mt-4 text-slate-300 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
+                      <button onClick={() => removeHeaderLink(link.id)} className="p-2 mt-4 text-slate-300 dark:text-slate-600 hover:text-red-500 transition-colors"><Trash2 className="w-4 h-4" /></button>
                     </div>
                   ))}
                 </div>
@@ -595,10 +617,10 @@ const App: React.FC = () => {
                       <InputField required label="Start Date" type="date" value={exp.startDate} onChange={v => updateEntry('experience', exp.id, 'startDate', v)} error={errors.experience[idx]?.startDate} />
                       <div className="flex flex-col">
                         <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">End Date</label>
                           <button onClick={() => updateEntry('experience', exp.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
                         </div>
-                        <input type={exp.endDate === 'Present' ? 'text' : 'date'} value={exp.endDate} onChange={e => updateEntry('experience', exp.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                        <input type={exp.endDate === 'Present' ? 'text' : 'date'} value={exp.endDate} onChange={e => updateEntry('experience', exp.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
                       </div>
                     </div>
                     <InputField label="Location" value={exp.location} onChange={v => updateEntry('experience', exp.id, 'location', v)} />
@@ -665,10 +687,10 @@ const App: React.FC = () => {
                       <InputField required label="Start Date" type="date" value={lead.startDate} onChange={v => updateEntry('leadership', lead.id, 'startDate', v)} error={errors.leadership[idx]?.startDate} />
                       <div className="flex flex-col">
                         <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">End Date</label>
                           <button onClick={() => updateEntry('leadership', lead.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
                         </div>
-                        <input type={lead.endDate === 'Present' ? 'text' : 'date'} value={lead.endDate} onChange={e => updateEntry('leadership', lead.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                        <input type={lead.endDate === 'Present' ? 'text' : 'date'} value={lead.endDate} onChange={e => updateEntry('leadership', lead.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
                       </div>
                     </div>
                     <BulletPoints bullets={lead.bullets} onAdd={() => addBullet('leadership', lead.id)} onChange={(idx, v) => updateBullet('leadership', lead.id, idx, v)} onRemove={(idx) => removeBullet('leadership', lead.id, idx)} />
@@ -732,10 +754,10 @@ const App: React.FC = () => {
                       <InputField required label="Start Date" type="date" value={vol.startDate} onChange={v => updateEntry('volunteer', vol.id, 'startDate', v)} error={errors.volunteer[idx]?.startDate} />
                       <div className="flex flex-col">
                         <div className="flex justify-between items-center mb-1">
-                          <label className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">End Date</label>
+                          <label className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">End Date</label>
                           <button onClick={() => updateEntry('volunteer', vol.id, 'endDate', 'Present')} className="text-[9px] font-bold text-blue-600 uppercase hover:underline">Set Present</button>
                         </div>
-                        <input type={vol.endDate === 'Present' ? 'text' : 'date'} value={vol.endDate} onChange={e => updateEntry('volunteer', vol.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white border border-slate-200 rounded-md text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
+                        <input type={vol.endDate === 'Present' ? 'text' : 'date'} value={vol.endDate} onChange={e => updateEntry('volunteer', vol.id, 'endDate', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all" />
                       </div>
                     </div>
                     <BulletPoints bullets={vol.bullets} onAdd={() => addBullet('volunteer', vol.id)} onChange={(idx, v) => updateBullet('volunteer', vol.id, idx, v)} onRemove={(idx) => removeBullet('volunteer', vol.id, idx)} />
@@ -766,31 +788,31 @@ const App: React.FC = () => {
       </aside>
 
       <main 
-        className={`flex-1 overflow-hidden bg-slate-100 flex flex-col relative no-print 
+        className={`flex-1 overflow-hidden bg-slate-100 dark:bg-slate-950 flex flex-col relative no-print transition-colors duration-300 
           ${activeTab === 'edit' ? 'hidden md:flex' : 'flex'} 
           ${isPreviewOnly ? 'md:w-full' : ''}`}
       >
-        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 backdrop-blur border border-slate-200 p-1.5 rounded-full shadow-lg z-40 transition-all hover:bg-white">
-          <div className="flex items-center border-r border-slate-200 pr-1 mr-1">
-            <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomOut className="w-4 h-4" /></button>
-            <span className="text-[10px] font-bold text-slate-500 w-10 text-center select-none">{Math.round(zoom * 100)}%</span>
-            <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors"><ZoomIn className="w-4 h-4" /></button>
+        <header className="absolute top-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur border border-slate-200 dark:border-slate-800 p-1.5 rounded-full shadow-lg z-40 transition-all hover:bg-white dark:hover:bg-slate-900">
+          <div className="flex items-center border-r border-slate-200 dark:border-slate-800 pr-1 mr-1">
+            <button onClick={() => setZoom(z => Math.max(0.3, z - 0.1))} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors"><ZoomOut className="w-4 h-4" /></button>
+            <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 w-10 text-center select-none">{Math.round(zoom * 100)}%</span>
+            <button onClick={() => setZoom(z => Math.min(2.0, z + 0.1))} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors"><ZoomIn className="w-4 h-4" /></button>
             <button onClick={() => {
               if (previewContainerRef.current) {
                 const containerWidth = previewContainerRef.current.clientWidth;
                 const padding = window.innerWidth < 768 ? 32 : 96;
                 setZoom((containerWidth - padding) / 816);
               }
-            }} className="p-1.5 hover:bg-slate-100 rounded-full text-slate-600 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
+            }} className="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full text-slate-600 dark:text-slate-400 transition-colors" title="Fit to Screen"><RotateCcw className="w-3.5 h-3.5" /></button>
           </div>
           <div className="hidden md:flex items-center">
-            <button onClick={() => setActiveTab(activeTab === 'preview' ? 'edit' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 text-slate-600'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
+            <button onClick={() => setActiveTab(activeTab === 'preview' ? 'edit' : 'preview')} className={`p-1.5 rounded-full transition-all ${isPreviewOnly ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>{isPreviewOnly ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}</button>
           </div>
         </header>
 
         <div 
           ref={previewContainerRef} 
-          className="flex-1 overflow-auto bg-slate-100 scroll-smooth p-4 md:p-12"
+          className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-950 scroll-smooth p-4 md:p-12 transition-colors duration-300"
         >
           <div 
             className="mx-auto flex justify-center pt-16 pb-32"
@@ -815,7 +837,7 @@ const App: React.FC = () => {
         </div>
       </main>
 
-      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-slate-900/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 no-print">
+      <div className="fixed bottom-6 left-1/2 -translate-x-1/2 flex gap-1 bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white px-2 py-2 rounded-full shadow-2xl z-50 border border-white/10 dark:border-slate-700/50 no-print transition-colors duration-300">
         <button onClick={() => setActiveTab('edit')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'edit' ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}><Layout className="w-4 h-4" />Edit</button>
         <button onClick={() => setActiveTab('preview')} className={`flex items-center gap-2 px-6 py-2.5 rounded-full text-sm font-bold transition-all ${activeTab === 'preview' ? 'bg-blue-600 text-white' : 'text-white/70 hover:text-white hover:bg-white/10'}`}><Eye className="w-4 h-4" />Preview</button>
       </div>

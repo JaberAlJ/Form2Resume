@@ -1,9 +1,11 @@
-
 import { ResumeData } from '../types';
 
-export const exportToHtml = (data: ResumeData) => {
+export const exportToHtml = (data: ResumeData, isDarkMode: boolean = false) => {
   const container = document.getElementById('resume-container');
   if (!container) return;
+
+  const bgColor = isDarkMode ? '#0f172a' : '#f0f2f5';
+  const shadow = isDarkMode ? '0 10px 25px rgba(0,0,0,0.5)' : '0 0 10px rgba(0,0,0,0.1)';
 
   const htmlContent = `
 <!DOCTYPE html>
@@ -16,16 +18,19 @@ export const exportToHtml = (data: ResumeData) => {
     body { 
       margin: 0; 
       padding: 0; 
-      background-color: #f0f2f5; 
+      background-color: ${bgColor}; 
       display: flex; 
       justify-content: center; 
+      transition: background-color 0.3s ease;
     }
     @media print {
       body { background-color: white; }
     }
     .resume-wrapper {
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      box-shadow: ${shadow};
       margin: 40px auto;
+      border-radius: 4px;
+      overflow: hidden;
     }
     @media print {
       .resume-wrapper {
