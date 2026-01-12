@@ -1,16 +1,16 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { 
-  FileText, 
-  Download, 
-  ChevronUp, 
-  ChevronDown, 
-  Plus, 
-  Trash2, 
-  Layout, 
-  User, 
-  GraduationCap, 
-  Briefcase, 
-  FolderKanban, 
+import {
+  FileText,
+  Download,
+  ChevronUp,
+  ChevronDown,
+  Plus,
+  Trash2,
+  Layout,
+  User,
+  GraduationCap,
+  Briefcase,
+  FolderKanban,
   Wrench,
   ToggleLeft,
   ToggleRight,
@@ -50,10 +50,10 @@ import { StyleOption } from './components/ui/StyleOption';
 const validateEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const validateUrl = (url: string) => {
   if (!url) return true;
-  try { 
+  try {
     const testUrl = url.startsWith('http') ? url : `https://${url}`;
-    new URL(testUrl); 
-    return true; 
+    new URL(testUrl);
+    return true;
   } catch { return false; }
 };
 
@@ -65,10 +65,10 @@ const App: React.FC = () => {
   const [previewHeight, setPreviewHeight] = useState(1056); // Default 11in
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
-    return localStorage.getItem('theme') === 'dark' || 
+    return localStorage.getItem('theme') === 'dark' ||
       (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
   });
-  
+
   const previewRef = useRef<HTMLDivElement>(null);
   const previewContainerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -90,14 +90,14 @@ const App: React.FC = () => {
         const containerWidth = previewContainerRef.current.clientWidth;
         const padding = window.innerWidth < 768 ? 32 : 96;
         const availableWidth = containerWidth - padding;
-        
+
         if (availableWidth < 816) {
           setZoom(availableWidth / 816);
         } else {
           setZoom(0.8);
         }
       }
-      
+
       if (previewRef.current) {
         setPreviewHeight(previewRef.current.scrollHeight);
       }
@@ -106,7 +106,7 @@ const App: React.FC = () => {
     handleResize();
     const timer = setTimeout(handleResize, 100); // Small delay for content rendering
     window.addEventListener('resize', handleResize);
-    
+
     // Create a MutationObserver to watch for content changes that affect height
     const observer = new MutationObserver(handleResize);
     if (previewRef.current) {
@@ -122,25 +122,25 @@ const App: React.FC = () => {
 
   // Derived Validation State
   const errors = useMemo(() => {
-    const e: any = { 
-      header: {}, 
-      education: [], 
-      experience: [], 
-      projects: [], 
-      certifications: [], 
-      leadership: [], 
-      honors: [], 
-      publications: [], 
-      volunteer: [], 
-      skills: [] 
+    const e: any = {
+      header: {},
+      education: [],
+      experience: [],
+      projects: [],
+      certifications: [],
+      leadership: [],
+      honors: [],
+      publications: [],
+      volunteer: [],
+      skills: []
     };
-    
+
     if (!data.header.fullName.trim()) e.header.fullName = "Required";
     if (!data.header.location.trim()) e.header.location = "Required";
     if (!data.header.phone.trim()) e.header.phone = "Required";
     if (!data.header.email.trim()) e.header.email = "Required";
     else if (!validateEmail(data.header.email)) e.header.email = "Invalid format";
-    
+
     e.header.links = data.header.links.map(l => ({
       url: l.url && !validateUrl(l.url) ? "Invalid URL" : ""
     }));
@@ -260,7 +260,7 @@ const App: React.FC = () => {
     const targetIndex = direction === 'up' ? index - 1 : index + 1;
     const movingType = newOrder[index];
     const isSpecialSection = ['certifications', 'leadership', 'honors', 'publications', 'volunteer'].includes(movingType);
-    
+
     if (targetIndex >= 0 && targetIndex < newOrder.length) {
       if (isSpecialSection && targetIndex === 0 && newOrder[targetIndex] === 'education') return;
       [newOrder[index], newOrder[targetIndex]] = [newOrder[targetIndex], newOrder[index]];
@@ -362,11 +362,11 @@ const App: React.FC = () => {
       alert("Please fix the errors in your resume before exporting.");
       return;
     }
-    
+
     setIsExporting(true);
     // Add artificial delay to provide feedback even if the operation is fast
     await new Promise(resolve => setTimeout(resolve, 800));
-    
+
     try {
       if (type === 'html') exportToHtml(data, isDarkMode);
       else if (type === 'json') exportToJson(data);
@@ -383,62 +383,56 @@ const App: React.FC = () => {
       <aside className={`
         fixed inset-y-0 left-0 z-40 w-full flex flex-col md:relative md:flex h-dvh border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl md:shadow-none transition-all duration-500 ease-in-out no-print ${isPreviewOnly ? '-translate-x-full md:w-0 overflow-hidden opacity-0 invisible' : 'translate-x-0 lg:w-5/12 xl:w-1/3 opacity-100 visible'}
       `}>
-        
+
         <header className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between shrink-0 z-30 transition-colors">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-blue-600 rounded-lg"><FileText className="w-5 h-5 text-white" /></div>
             <h1 className="font-bold text-slate-800 dark:text-slate-100 tracking-tight transition-colors">Form2<span className="text-blue-600">Resume</span></h1>
           </div>
           <div className="flex items-center gap-3">
-            <button 
+            <button
               onClick={() => setIsDarkMode(!isDarkMode)}
               className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400"
               title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
             >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            {hasAnyErrors && sidebarTab === 'content' && (
-              <div className="flex items-center gap-1 text-red-500" title="Review incomplete fields">
-                <AlertCircle className="w-4 h-4" />
-                <span className="text-[10px] font-bold uppercase hidden lg:block">Review Required</span>
-              </div>
-            )}
             <div className="flex gap-1 items-center">
-              <input 
-                type="file" 
-                ref={fileInputRef} 
-                onChange={handleImportJson} 
-                className="hidden" 
+              <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImportJson}
+                className="hidden"
                 accept=".json"
               />
-              <button 
+              <button
                 disabled={isExporting}
-                onClick={() => fileInputRef.current?.click()} 
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
+                onClick={() => fileInputRef.current?.click()}
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50"
                 title="Import JSON"
               >
                 <Upload className="w-4 h-4" />
               </button>
-              <button 
+              <button
                 disabled={isExporting}
-                onClick={() => performExport('json')} 
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
+                onClick={() => performExport('json')}
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50"
                 title="Export JSON"
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <FileJson className="w-4 h-4" />}
               </button>
               <div className="w-[1px] h-4 bg-slate-200 dark:bg-slate-800 mx-1"></div>
-              <button 
+              <button
                 disabled={isExporting}
-                onClick={() => performExport('html')} 
-                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50" 
+                onClick={() => performExport('html')}
+                className="p-2 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md transition-colors text-slate-600 dark:text-slate-400 disabled:opacity-50"
                 title="Export as standalone HTML file"
               >
                 {isExporting ? <Loader2 className="w-4 h-4 animate-spin text-blue-600" /> : <Download className="w-4 h-4" />}
               </button>
-              <button 
+              <button
                 disabled={isExporting}
-                onClick={() => performExport('pdf')} 
+                onClick={() => performExport('pdf')}
                 className="px-3 py-1.5 bg-blue-600 text-white rounded-md text-sm font-medium hover:bg-blue-700 transition-all shadow-sm disabled:opacity-50 flex items-center gap-2"
               >
                 {isExporting && <Loader2 className="w-3 h-3 animate-spin" />}
@@ -487,7 +481,7 @@ const App: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 mb-4"><Palette className="w-4 h-4 text-blue-600" /><h2 className="text-sm font-bold text-slate-700 dark:text-slate-300 uppercase tracking-widest">Global Styles</h2></div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-6 bg-blue-50/50 dark:bg-blue-900/20 p-3 rounded-lg border border-blue-100/50 dark:border-blue-900/30">"These style options are optimized for Applicant Tracking Systems (ATS)."</p>
-              
+
               <div className="space-y-6">
                 <StyleOption label="Font Family" icon={<Type className="w-3.5 h-3.5" />}>
                   <select value={data.style.fontFamily} onChange={e => updateStyle('fontFamily', e.target.value)} className="w-full px-3 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-md text-sm text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-blue-500/20 outline-none transition-all">
@@ -552,6 +546,15 @@ const App: React.FC = () => {
 
         {sidebarTab === 'content' && (
           <div className="flex-1 overflow-y-auto p-6 space-y-10 scroll-smooth bg-white dark:bg-slate-900 pb-24 md:pb-6 transition-colors">
+            {hasAnyErrors && (
+              <div className="flex items-center gap-3 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg text-red-700 dark:text-red-400 shadow-sm animate-in fade-in slide-in-from-top-2 duration-300">
+                <AlertCircle className="w-5 h-5 shrink-0" />
+                <div className="flex-1">
+                  <p className="text-xs font-bold uppercase tracking-wide">Review Required</p>
+                  <p className="text-[11px] opacity-90">Please complete all required fields marked in red.</p>
+                </div>
+              </div>
+            )}
             <section className="space-y-4">
               <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-2 transition-colors"><User className="w-5 h-5 text-blue-600" /><h2 className="font-bold text-slate-800 dark:text-slate-200">Contact Information</h2></div>
               <div className="grid grid-cols-1 gap-4">
@@ -575,12 +578,12 @@ const App: React.FC = () => {
                 </div>
               </div>
             </section>
-            
+
             {data.enabledSections.education && (
               <FormSection icon={<GraduationCap className="w-5 h-5 text-blue-600" />} title="Education" onAdd={() => addEntry('education')}>
                 {data.education.map((edu, idx) => (
-                  <EntryWrapper 
-                    key={edu.id} 
+                  <EntryWrapper
+                    key={edu.id}
                     onRemove={() => removeEntry('education', edu.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('education', idx, 'up') : undefined}
                     onMoveDown={idx < data.education.length - 1 ? () => moveEntry('education', idx, 'down') : undefined}
@@ -605,8 +608,8 @@ const App: React.FC = () => {
             {data.enabledSections.experience && (
               <FormSection icon={<Briefcase className="w-5 h-5 text-blue-600" />} title="Experience" onAdd={() => addEntry('experience')}>
                 {data.experience.map((exp, idx) => (
-                  <EntryWrapper 
-                    key={exp.id} 
+                  <EntryWrapper
+                    key={exp.id}
                     onRemove={() => removeEntry('experience', exp.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('experience', idx, 'up') : undefined}
                     onMoveDown={idx < data.experience.length - 1 ? () => moveEntry('experience', idx, 'down') : undefined}
@@ -633,8 +636,8 @@ const App: React.FC = () => {
             {data.enabledSections.projects && (
               <FormSection icon={<FolderKanban className="w-5 h-5 text-blue-600" />} title="Projects" onAdd={() => addEntry('projects')}>
                 {data.projects.map((proj, idx) => (
-                  <EntryWrapper 
-                    key={proj.id} 
+                  <EntryWrapper
+                    key={proj.id}
                     onRemove={() => removeEntry('projects', proj.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('projects', idx, 'up') : undefined}
                     onMoveDown={idx < data.projects.length - 1 ? () => moveEntry('projects', idx, 'down') : undefined}
@@ -654,8 +657,8 @@ const App: React.FC = () => {
             {data.enabledSections.certifications && (
               <FormSection icon={<ShieldCheck className="w-5 h-5 text-blue-600" />} title="Certifications" onAdd={() => addEntry('certifications')}>
                 {data.certifications.map((cert, idx) => (
-                  <EntryWrapper 
-                    key={cert.id} 
+                  <EntryWrapper
+                    key={cert.id}
                     onRemove={() => removeEntry('certifications', cert.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('certifications', idx, 'up') : undefined}
                     onMoveDown={idx < data.certifications.length - 1 ? () => moveEntry('certifications', idx, 'down') : undefined}
@@ -674,8 +677,8 @@ const App: React.FC = () => {
             {data.enabledSections.leadership && (
               <FormSection icon={<Users className="w-5 h-5 text-blue-600" />} title="Leadership & Activities" onAdd={() => addEntry('leadership')}>
                 {data.leadership.map((lead, idx) => (
-                  <EntryWrapper 
-                    key={lead.id} 
+                  <EntryWrapper
+                    key={lead.id}
                     onRemove={() => removeEntry('leadership', lead.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('leadership', idx, 'up') : undefined}
                     onMoveDown={idx < data.leadership.length - 1 ? () => moveEntry('leadership', idx, 'down') : undefined}
@@ -702,8 +705,8 @@ const App: React.FC = () => {
             {data.enabledSections.honors && (
               <FormSection icon={<Award className="w-5 h-5 text-blue-600" />} title="Honors & Awards" onAdd={() => addEntry('honors')}>
                 {data.honors.map((honor, idx) => (
-                  <EntryWrapper 
-                    key={honor.id} 
+                  <EntryWrapper
+                    key={honor.id}
                     onRemove={() => removeEntry('honors', honor.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('honors', idx, 'up') : undefined}
                     onMoveDown={idx < data.honors.length - 1 ? () => moveEntry('honors', idx, 'down') : undefined}
@@ -720,8 +723,8 @@ const App: React.FC = () => {
             {data.enabledSections.publications && (
               <FormSection icon={<BookOpen className="w-5 h-5 text-blue-600" />} title="Publications" onAdd={() => addEntry('publications')}>
                 {data.publications.map((pub, idx) => (
-                  <EntryWrapper 
-                    key={pub.id} 
+                  <EntryWrapper
+                    key={pub.id}
                     onRemove={() => removeEntry('publications', pub.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('publications', idx, 'up') : undefined}
                     onMoveDown={idx < data.publications.length - 1 ? () => moveEntry('publications', idx, 'down') : undefined}
@@ -741,8 +744,8 @@ const App: React.FC = () => {
             {data.enabledSections.volunteer && (
               <FormSection icon={<HeartHandshake className="w-5 h-5 text-blue-600" />} title="Volunteer Experience" onAdd={() => addEntry('volunteer')}>
                 {data.volunteer.map((vol, idx) => (
-                  <EntryWrapper 
-                    key={vol.id} 
+                  <EntryWrapper
+                    key={vol.id}
                     onRemove={() => removeEntry('volunteer', vol.id)}
                     onMoveUp={idx > 0 ? () => moveEntry('volunteer', idx, 'up') : undefined}
                     onMoveDown={idx < data.volunteer.length - 1 ? () => moveEntry('volunteer', idx, 'down') : undefined}
@@ -770,8 +773,8 @@ const App: React.FC = () => {
               <FormSection icon={<Wrench className="w-5 h-5 text-blue-600" />} title="Skills" onAdd={addSkillCategory}>
                 <div className="space-y-4">
                   {data.skills.map((cat, idx) => (
-                    <EntryWrapper 
-                      key={cat.id} 
+                    <EntryWrapper
+                      key={cat.id}
                       onRemove={() => removeSkillCategory(cat.id)}
                       onMoveUp={idx > 0 ? () => moveEntry('skills', idx, 'up') : undefined}
                       onMoveDown={idx < data.skills.length - 1 ? () => moveEntry('skills', idx, 'down') : undefined}
@@ -800,21 +803,21 @@ const App: React.FC = () => {
           </div>
         </header>
 
-        <div 
-          ref={previewContainerRef} 
+        <div
+          ref={previewContainerRef}
           className="flex-1 overflow-auto bg-slate-100 dark:bg-slate-950 scroll-smooth p-4 md:p-12 transition-colors duration-300"
         >
-          <div 
+          <div
             className="mx-auto flex justify-center pt-16 pb-32"
-            style={{ 
+            style={{
               width: `${816 * zoom}px`,
               minHeight: `${previewHeight * zoom}px`
             }}
           >
-            <div 
+            <div
               ref={previewRef}
-              className="bg-white shadow-2xl origin-top transition-all duration-150" 
-              style={{ 
+              className="bg-white shadow-2xl origin-top transition-all duration-150"
+              style={{
                 width: '816px',
                 minWidth: '816px',
                 transform: `scale(${zoom})`,
